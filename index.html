@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lisa's Online Enterprise</title>
+    <style>
+        /* ----- RESET & BASE ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f9f7f2;
+            color: #1e1e1e;
+            padding: 20px;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ----- NAVBAR ----- */
+        .navbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            padding: 14px 24px;
+            border-radius: 40px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            margin-bottom: 40px;
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: #1e1e1e;
+            font-weight: 500;
+            padding: 6px 10px;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+
+        .navbar a:hover {
+            background: #d4af37;
+            color: #111;
+        }
+
+        .navbar .logo {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #b08d16;
+            margin-right: auto;
+        }
+
+        /* ----- PRODUCT GRID ----- */
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto 80px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+            transition: transform 0.25s, box-shadow 0.25s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #ede9e0;
+            display: block;
+        }
+
+        .product-info {
+            padding: 18px 16px 22px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .product-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+            color: #1e1e1e;
+        }
+
+        .product-info .price {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #b08d16;
+            margin: 8px 0 14px;
+        }
+
+        .product-info button {
+            background: #111;
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: auto;
+            width: 100%;
+            letter-spacing: 0.3px;
+        }
+
+        .product-info button:hover {
+            background: #d4af37;
+            color: #111;
+        }
+
+        /* ----- ADDED CART STYLES ----- */
+        #cart-button {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 2000;
+            background: #d4af37;
+            color: #111;
+            border: none;
+            border-radius: 30px;
+            padding: 14px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+            transition: 0.3s;
+        }
+
+        #cart-button:hover {
+            transform: scale(1.05);
+            background: #111;
+            color: white;
+        }
+
+        #cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 3000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .cart-content {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            margin: 50px auto;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .cart-header h2 {
+            margin: 0;
+            color: #111;
+        }
+
+        #close-cart {
+            border: none;
+            background: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #111;
+            line-height: 1;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        .cart-item img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #eee;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-info h4 {
+            margin: 0 0 5px;
+            color: #111;
+        }
+
+        .cart-item-info p {
+            margin: 3px 0;
+            color: #555;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .quantity-controls button {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #111;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .quantity-controls .remove-item {
+            background: #b00020 !important;
+            width: auto;
+            padding: 0 12px;
+        }
+
+        .cart-summary {
+            padding-top: 20px;
+            text-align: center;
+        }
+
+        .cart-summary h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        #cart-total {
+            color: #b08d16;
+        }
+
+        #clear-cart,
+        #checkout-whatsapp {
+            border: none;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #clear-cart {
+            background: #ddd;
+            color: #111;
+        }
+
+        #checkout-whatsapp {
+            background: #25d366;
+            color: white;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 30px 10px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .cart-content {
+                margin: 20px auto;
+                padding: 18px;
+            }
+            .cart-item {
+                gap: 10px;
+            }
+            .cart-item img {
+                width: 60px;
+                height: 60px;
+            }
+            #cart-button {
+                right: 15px;
+                bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <span class="logo">Lisa's Enterprise</span>
+        <a href="#products">Products</a>
+        <a href="#products">Shop</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <!-- PRODUCTS SECTION -->
+    <main id="products" class="products">
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&h=300&fit=crop&auto=format" alt="Handwoven Basket">
+            <div class="product-info">
+                <h3>Handwoven Basket</h3>
+                <p class="price">K250</p>
+                <button>Add to Cart</button>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&h=300&fit=crop&auto=format" alt="Beaded Necklace">
+            <div class="product-info">
+                <h3>Beaded Necklace</h3>
+                <p class="price">K180</p>
+                <button>Add to Cart</button>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1581783898377-1c85bf937427?w=400&h=300&fit=crop&auto=format" alt="Organic Soap">
+            <div class="product-info">
+                <h3>Organic Shea Soap</h3>
+                <p class="price">K65</p>
+                <button>Add to Cart</button>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1580048915913-4f8f5cb481c4?w=400&h=300&fit=crop&auto=format" alt="Scented Candle">
+            <div class="product-info">
+                <h3>Scented Candle</h3>
+                <p class="price">K120</p>
+                <button>Add to Cart</button>
+            </div>
+        </div>
+    </main>
+
+    <div id="contact" style="max-width:1200px; margin:0 auto 60px; text-align:center; color:#444;">
+        <p>📞 +260 973 954 592 &nbsp;|&nbsp; 📍 Lusaka, Zambia</p>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let cart = [];
+            try {
+                const stored = localStorage.getItem("lisaCart");
+                if (stored) cart = JSON.parse(stored);
+                if (!Array.isArray(cart)) cart = [];
+            } catch (e) {
+                cart = [];
+            }
+
+            const cartButton = document.createElement("button");
+            cartButton.id = "cart-button";
+            cartButton.innerHTML = "🛒 Cart (<span id='cart-count'>0</span>)";
+            document.body.appendChild(cartButton);
+
+            const cartModal = document.createElement("div");
+            cartModal.id = "cart-modal";
+            cartModal.innerHTML = `
+                <div class="cart-content">
+                    <div class="cart-header">
+                        <h2>Your Shopping Cart</h2>
+                        <button id="close-cart">×</button>
+                    </div>
+                    <div id="cart-items"></div>
+                    <div class="cart-summary">
+                        <h3>Total: <span id="cart-total">K0</span></h3>
+                        <button id="clear-cart">Clear Cart</button>
+                        <button id="checkout-whatsapp">Order on WhatsApp</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(cartModal);
+
+            const cartItemsEl = document.getElementById("cart-items");
+            const cartCountEl = document.getElementById("cart-count");
+            const cartTotalEl = document.getElementById("cart-total");
+            const closeCartBtn = document.getElementById("close-cart");
+            const clearCartBtn = document.getElementById("clear-cart");
+            const checkoutWhatsappBtn = document.getElementById("checkout-whatsapp");
+
+            function attachAddToCartButtons() {
+                const buttons = document.querySelectorAll(".product-info button");
+                buttons.forEach(function (button) {
+                    if (button.dataset.listenerAttached) return;
+                    button.dataset.listenerAttached = "true";
+                    button.addEventListener("click", function () {
+                        const productCard = button.closest(".product-card");
+                        if (!productCard) return;
+                        const productName = productCard.querySelector("h3")?.textContent.trim() || "Product";
+                        const priceText = productCard.querySelector(".price")?.textContent.trim() || "K0";
+                        const price = parseFloat(priceText.replace("K", "").replace(/,/g, "")) || 0;
+                        const imageElement = productCard.querySelector("img");
+                        const image = imageElement ? imageElement.getAttribute("src") : "";
+                        const existing = cart.find(p => p.name === productName);
+                        if (existing) {
+                            existing.quantity += 1;
+                        } else {
+                            cart.push({ name: productName, price: price, image: image, quantity: 1 });
+                        }
+                        saveCart();
+                        updateCart();
+                        showMessage(productName + " added to your cart!");
+                    });
+                });
+            }
+
+            function saveCart() {
+                localStorage.setItem("lisaCart", JSON.stringify(cart));
+            }
+
+            function calculateTotal() {
+                return cart.reduce((sum, p) => sum + p.price * p.quantity, 0);
+            }
+
+            function updateCart() {
+                const totalItems = cart.reduce((sum, p) => sum + p.quantity, 0);
+                if (cartCountEl) cartCountEl.textContent = totalItems;
+                if (cart.length === 0) {
+                    cartItemsEl.innerHTML = `
+                        <div class="empty-cart">
+                            <h3>Your cart is empty</h3>
+                            <p>Add some beautiful products to your cart.</p>
+                        </div>
+                    `;
+                    cartTotalEl.textContent = "K0";
+                    return;
+                }
+                cartItemsEl.innerHTML = "";
+                cart.forEach((product, index) => {
+                    const item = document.createElement("div");
+                    item.className = "cart-item";
+                    item.innerHTML = `
+                        <img src="${product.image}" alt="${product.name}">
+                        <div class="cart-item-info">
+                            <h4>${product.name}</h4>
+                            <p>Price: K${product.price}</p>
+                            <div class="quantity-controls">
+                                <button class="decrease" data-index="${index}">-</button>
+                                <strong>${product.quantity}</strong>
+                                <button class="increase" data-index="${index}">+</button>
+                                <button class="remove-item" data-index="${index}">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                    cartItemsEl.appendChild(item);
+                });
+                cartTotalEl.textContent = "K" + calculateTotal().toFixed(2);
+                attachCartItemEvents();
+            }
+
+            function attachCartItemEvents() {
+                document.querySelectorAll(".increase").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        const idx = parseInt(btn.dataset.index);
+                        if (cart[idx]) {
+                            cart[idx].quantity++;
+                            saveCart();
+                            updateCart();
+                        }
+                    });
+                });
+                document.querySelectorAll(".decrease").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        const idx = parseInt(btn.dataset.index);
+                        if (!cart[idx]) return;
+                        if (cart[idx].quantity > 1) {
+                            cart[idx].quantity--;
+                        } else {
+                            cart.splice(idx, 1);
+                        }
+                        saveCart();
+                        updateCart();
+                    });
+                });
+                document.querySelectorAll(".remove-item").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        const idx = parseInt(btn.dataset.index);
+                        if (cart[idx]) {
+                            cart.splice(idx, 1);
+                            saveCart();
+                            updateCart();
+                        }
+                    });
+                });
+            }
+
+            cartButton.addEventListener("click", function () {
+                cartModal.style.display = "block";
+                updateCart();
+            });
+            closeCartBtn.addEventListener("click", function () {
+                cartModal.style.display = "none";
+            });
+            cartModal.addEventListener("click", function (e) {
+                if (e.target === cartModal) cartModal.style.display = "none";
+            });
+
+            clearCartBtn.addEventListener("click", function () {
+                if (cart.length === 0) return;
+                if (confirm("Are you sure you want to clear your cart?")) {
+                    cart = [];
+                    saveCart();
+                    updateCart();
+                }
+            });
+
+            checkoutWhatsappBtn.addEventListener("click", function () {
+                if (cart.length === 0) {
+                    alert("Your cart is empty. Please add products first.");
+                    return;
+                }
+                let message = "Hello Lisa's Online Enterprise!%0A%0A";
+                message += "I would like to order:%0A%0A";
+                cart.forEach(p => {
+                    message += `• ${p.name} x${p.quantity} - K${(p.price * p.quantity).toFixed(2)}%0A`;
+                });
+                message += `%0A`;
+                message += `Total: K${calculateTotal().toFixed(2)}`;
+                const whatsappNumber = "260973954592";
+                const whatsappURL = `https://wa.me/${whatsappNumber}?text=${message}`;
+                window.open(whatsappURL, "_blank");
+            });
+
+            function showMessage(message) {
+                const notification = document.createElement("div");
+                notification.textContent = message;
+                Object.assign(notification.style, {
+                    position: "fixed",
+                    top: "20px",
+                    right: "20px",
+                    zIndex: "5000",
+                    background: "#111",
+                    color: "white",
+                    padding: "15px 20px",
+                    borderRadius: "8px",
+                    boxShadow: "0 5px 20px rgba(0,0,0,0.25)",
+                    fontWeight: "500",
+                    transition: "opacity 0.3s"
+                });
+                document.body.appendChild(notification);
+                setTimeout(() => {
+                    notification.style.opacity = "0";
+                    setTimeout(() => notification.remove(), 300);
+                }, 2200);
+            }
+
+            const navLinks = document.querySelectorAll('.navbar a[href^="#"]');
+            navLinks.forEach(link => {
+                link.addEventListener("click", function (e) {
+                    const targetID = this.getAttribute("href");
+                    if (targetID === "#") return;
+                    const target = document.querySelector(targetID);
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                });
+            });
+
+            attachAddToCartButtons();
+            updateCart();
+            saveCart();
+            cartModal.style.display = "none";
+        });
+    </script>
+</body>
+</html>
