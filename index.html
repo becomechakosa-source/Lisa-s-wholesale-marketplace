@@ -76,18 +76,17 @@ async function contactSupplier(supplierId){
   let contact={phone:MARKETPLACE_CONTACT_PHONE,whatsapp:MARKETPLACE_CONTACT_PHONE,business_name:"Lisa's Wholesale Marketplace"};
   if(supplierId){
     let supplier=allSuppliers.find(s=>s.id===supplierId);
-    if(!supplier){const result=await db.from("suppliers").select("business_name,phone,whatsapp,email").eq("id",supplierId).maybeSingle();if(result.error){console.error("Supplier contact lookup failed:",result.error);toast("We could not load this supplier's contact details. Please try again.");return}supplier=result.data}
+    if(!supplier){const result=await db.from("suppliers").select("business_name,phone,whatsapp").eq("id",supplierId).maybeSingle();if(result.error){console.error("Supplier contact lookup failed:",result.error);toast("We could not load this supplier's contact details. Please try again.");return}supplier=result.data}
     if(!supplier){toast("This supplier's contact profile could not be found.");return}
-    contact={...supplier,phone:supplier.phone||"",whatsapp:supplier.whatsapp||supplier.phone||""};
+    contact={...supplier,phone:supplier.phone||MARKETPLACE_CONTACT_PHONE,whatsapp:supplier.whatsapp||supplier.phone||MARKETPLACE_CONTACT_PHONE};
   }
   const phone=cleanPhone(contact.phone),wa=whatsappNumber(contact.whatsapp||contact.phone);
   const name=contact.business_name||"Supplier";
   const actions=[];
   if(phone)actions.push(`<a class="btn primary" style="width:100%;margin-top:10px" href="tel:${esc(phone)}">📞 Call ${esc(phone)}</a>`);
   if(wa)actions.push(`<a class="btn soft" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">💬 WhatsApp</a>`);
-  if(contact.email)actions.push(`<a class="btn outline" style="width:100%;margin-top:10px" href="mailto:${esc(contact.email)}">✉️ Email</a>`);
   if(!actions.length){toast("Contact details are not available for this supplier yet.");return}
-  const modal=document.createElement("div");modal.className="modal";modal.innerHTML=`<div class="modalbox"><div class="modalhead"><h3 style="margin:0">Contact ${esc(name)}</h3><button class="close" aria-label="Close">×</button></div><p class="small muted">Choose how you would like to contact this ${supplierId?"supplier":"marketplace"}.</p>${actions.join("")}</div>`;
+  const modal=document.createElement("div");modal.className="modal";modal.innerHTML=`<div class="modalbox"><div class="modalhead"><h3 style="margin:0">Contact ${esc(name)}</h3><button class="close" aria-label="Close">×</button></div><p class="small muted">Choose to call or WhatsApp this ${supplierId?"supplier":"marketplace"}.</p>${actions.join("")}</div>`;
   modal.querySelector(".close").onclick=()=>modal.remove();modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
 }
 $("searchProducts").addEventListener("input",renderProducts);window.addEventListener("load",init);
