@@ -162,21 +162,47 @@ function renderWorkspace(){const role=currentProfile?.role||"buyer";const c=$("w
 function renderApplicationForm(c){
  c.innerHTML=`<div class="panel"><h3>Apply to become a supplier</h3><p class="muted small">Buyers can browse for free. Supplier membership costs K250 for 12 months. Your application will be reviewed before payment instructions are issued.</p><form id="supplierApplicationForm" onsubmit="submitSupplierApplication(event)"><div class="formgrid">
 <div class="formgroup"><label>Business name *</label><input class="field" name="business_name" required></div>
-<div class="formgroup"><label>Contact email *</label><input class="field" name="Email" type="email" value="${esc(currentUser.email)}" required></div>
+<div class="formgroup"><label>Contact email *</label><input class="field" name="email" type="email" value="${esc(currentUser.email)}" required></div>
 <div class="formgroup"><label>Phone number *</label><input class="field" name="phone" required></div>
-<div class="formgroup"><label>WhatsApp number</label><input class="field" name="WhatsApp"></div>
-<div class="formgroup"><label>Province *</label><input class="field" name="Province" required></div>
-<div class="formgroup"><label>Town / District *</label><input class="field" name="Town" required></div>
-<div class="formgroup full"><label>Business description *</label><textarea class="field" name="Description" required></textarea></div>
-</div><button class="btn primary" style="margin-top:15px">Submit application</button></form><div id="applicationResult"></div></div>`;
+<div class="formgroup"><label>WhatsApp number</label><input class="field" name="whatsapp"></div>
+<div class="formgroup"><label>Province *</label><input class="field" name="province" required></div>
+<div class="formgroup"><label>Town / District *</label><input class="field" name="town" required></div>
+<div class="formgroup full"><label>Business description *</label><textarea class="field" name="description" required></textarea></div>
+</div><button class="btn primary" style="margin-top:15px" id="applicationSubmitButton">Submit application</button></form><div id="applicationResult"></div></div>`;
 }
 async function submitSupplierApplication(e){
- e.preventDefault();const f=new FormData(e.target);
- const payload={user_id:currentUser.id,business_name:f.get("business_name"),phone:f.get("phone"),"WhatsApp":f.get("WhatsApp"),"Town":f.get("Town"),"Description":f.get("Description"),"Email":f.get("Email"),"Province":f.get("Province")};
- const {error}=await db.from("supplier_applications").insert(payload);
- if(error){$("applicationResult").innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}
- $("applicationResult").innerHTML='<div class="notice success">Your supplier application has been submitted. You can view its review status in your account. Please wait for approval before making membership payment.</div>';
- e.target.reset();
+ e.preventDefault();
+ if(!currentUser){$("applicationResult").innerHTML='<div class="notice error">Please sign in before submitting your application.</div>';return}
+ const form=e.target;
+ const f=new FormData(form);
+ const payload={
+  user_id:currentUser.id,
+  business_name:String(f.get("business_name")||"").trim(),
+  email:String(f.get("email")||"").trim(),
+  phone:String(f.get("phone")||"").trim(),
+  whatsapp:String(f.get("whatsapp")||"").trim(),
+  province:String(f.get("province")||"").trim(),
+  town:String(f.get("town")||"").trim(),
+  description:String(f.get("description")||"").trim()
+ };
+ const button=$("applicationSubmitButton");
+ button.disabled=true;
+ button.textContent="Submitting...";
+ $("applicationResult").innerHTML='<div class="notice">Submitting your supplier application...</div>';
+ try{
+  const {error}=await db.from("supplier_applications").insert(payload);
+  if(error)throw error;
+  $("applicationResult").innerHTML='<div class="notice success">Your supplier application has been submitted successfully. Please wait for administrator review before making any membership payment.</div>';
+  form.reset();
+  const emailInput=form.querySelector('[name="email"]');
+  if(emailInput)emailInput.value=currentUser.email||"";
+ }catch(err){
+  console.error("Supplier application submission failed:",err);
+  $("applicationResult").innerHTML=`<div class="notice error">Application could not be submitted: ${esc(err.message||"Unknown error")}</div>`;
+ }finally{
+  button.disabled=false;
+  button.textContent="Submit application";
+ }
 }
 function renderSupplierProductForm(c){
  c.innerHTML=`<div class="panel"><h3>Add a wholesale product</h3><p class="notice">Only suppliers with an approved application, verified payment and active membership can publish products. New product listings are reviewed before they become public.</p><form id="newProductForm" onsubmit="submitProduct(event)"><div class="formgrid">
@@ -197,12 +223,11 @@ async function submitProduct(e){
    if(uploadError)throw uploadError;
    image_url=db.storage.from("marketplace-products").getPublicUrl(path).data.publicUrl;
   }
-  /* Product column names are based on the marketplace's existing products table. */
   const payload={supplier_id:currentUser.id,name:f.get("name"),category:f.get("category"),price:Number(f.get("price")),minimum_order:Number(f.get("minimum_order")||1),description:f.get("description"),image_url,status:"pending"};
   const {error}=await db.from("products").insert(payload);
   if(error)throw error;
   $("productResult").innerHTML='<div class="notice success">Product submitted. It will appear publicly after administrator review.</div>';e.target.reset();
- }catch(err){$("productResult").innerHTML=`<div class="notice error">${esc(err.message)}<br><small>If the product table uses different column names, the product submission needs to be matched to that table before it can work.</small></div>`}
+ }catch(err){$("productResult").innerHTML=`<div class="notice error">${esc(err.message)}<br><small>Product submission may need to be matched to the exact columns in your products table.</small></div>`}
 }
 async function renderMembership(c){
  c.innerHTML=`<div class="panel"><h3>Supplier membership</h3><div class="row"><span class="pill">Annual membership</span><span class="pill">K250 / 12 months</span></div><p class="muted">Payment methods: Airtel Money, MTN Mobile Money or Zamtel Kwacha.</p><div class="notice">Membership payment verification and activation are controlled exclusively by the Super Administrator. Do not send money until your supplier application has been approved and you have received official payment instructions.</div><p class="small muted">Your membership status will be displayed here when the supplier account and membership record have been created and linked to your profile.</p></div>`;
@@ -219,7 +244,7 @@ async function renderAdminSection(c,tab){
   c.innerHTML='<div class="panel"><h3>Supplier applications</h3><div id="adminApplicationRows">Loading…</div></div>';
   const {data,error}=await db.from("supplier_applications").select("*").order("created_at",{ascending:false});
   if(error){$("adminApplicationRows").innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}
-  $("adminApplicationRows").innerHTML=(data||[]).map(x=>`<div class="panel"><b>${esc(x.business_name)}</b><p class="small muted">${esc(x["Email"]||"")} · ${esc(x.phone||"")} · ${esc(x["Town"]||"")}</p><span class="pill">${esc(x.status||"pending")}</span><p class="small">${esc(x["Description"]||"")}</p><p class="small muted">Application review actions are performed through the secured administrator workflow.</p></div>`).join("")||'<div class="empty">No supplier applications found.</div>';
+  $("adminApplicationRows").innerHTML=(data||[]).map(x=>`<div class="panel"><b>${esc(x.business_name)}</b><p class="small muted">${esc(x.email||"")} · ${esc(x.phone||"")} · ${esc(x.town||"")}</p><span class="pill">${esc(x.status||"pending")}</span><p class="small">${esc(x.description||"")}</p><p class="small muted">Application review actions require the secured administrator workflow.</p></div>`).join("")||'<div class="empty">No supplier applications found.</div>';
  }else if(tab==="admin-products"){
   c.innerHTML='<div class="panel"><h3>Product reviews</h3><div id="adminProductRows">Loading…</div></div>';
   const {data,error}=await db.from("products").select("*").eq("status","pending").order("created_at",{ascending:false});
@@ -250,7 +275,7 @@ async function loadSuppliers(){
  const {data,error}=await db.from("suppliers").select("*").eq("verified",true).limit(24);
  if(error){$("supplierGrid").innerHTML=`<div class="empty">Supplier directory is not available yet. ${esc(error.message)}</div>`;return}
  allSuppliers=data||[];
- $("supplierGrid").innerHTML=allSuppliers.map(s=>`<article class="product"><div class="product-body" style="padding:20px"><div class="logo" style="margin-bottom:14px">🏢</div><h3>${esc(s.business_name||"Supplier")}</h3><p class="small muted">${esc(s.town||s["Town"]||"Zambia")} · ${esc(s.province||s["Province"]||"")}</p><p class="small">${esc(s.description||"Verified marketplace supplier")}</p><span class="pill">Verified supplier</span><div class="product-foot"><span class="small muted">Zambia</span><button class="btn soft" onclick="contactSupplier('${esc(s.id)}')">Contact</button></div></div></article>`).join("")||'<div class="empty">Verified suppliers will appear here.</div>';
+ $("supplierGrid").innerHTML=allSuppliers.map(s=>`<article class="product"><div class="product-body" style="padding:20px"><div class="logo" style="margin-bottom:14px">🏢</div><h3>${esc(s.business_name||"Supplier")}</h3><p class="small muted">${esc(s.town||"Zambia")} · ${esc(s.province||"")}</p><p class="small">${esc(s.description||"Verified marketplace supplier")}</p><span class="pill">Verified supplier</span><div class="product-foot"><span class="small muted">Zambia</span><button class="btn soft" onclick="contactSupplier('${esc(s.id)}')">Contact</button></div></div></article>`).join("")||'<div class="empty">Verified suppliers will appear here.</div>';
 }
 async function contactSupplier(supplierId){
  if(!currentUser){openAccount();toast("Please sign in to contact a supplier.");return}
