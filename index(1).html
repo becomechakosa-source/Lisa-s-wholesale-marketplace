@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b55">
+<title>Lisa's Wholesale Marketplace | Zambia</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#102b55;--blue:#2463eb;--gold:#f5b82e;--purple:#7554d8;--pink:#e94d91;--ink:#18243a;--muted:#68758a;--line:#e8edf4;--bg:#f6f8fc;--white:#fff;--green:#159b69;--red:#d94b55;--shadow:0 12px 35px rgba(19,43,80,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1200px;margin:auto;padding:0 20px}.top{background:var(--navy);color:#fff;font-size:13px;padding:9px 0}.top .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.nav{background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}.navin{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--navy);font-weight:900;font-size:18px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;color:#fff;font-size:20px}.navlinks{display:flex;gap:22px;align-items:center}.navlinks a{color:#42516a;text-decoration:none;font-size:14px;font-weight:650}.navlinks a:hover{color:var(--blue)}.btn{border:0;border-radius:11px;padding:12px 17px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}.primary{background:var(--blue);color:#fff}.dark{background:var(--navy);color:#fff}.gold{background:var(--gold);color:#30250a}.soft{background:#edf3ff;color:var(--blue)}.outline{background:#fff;border:1px solid var(--line);color:var(--navy)}.danger{background:#fff0f0;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}.hero{background:radial-gradient(circle at 85% 15%,rgba(117,84,216,.35),transparent 30%),linear-gradient(120deg,#102b55,#174b91);color:#fff;padding:68px 0 60px;overflow:hidden}.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center}.eyebrow{display:inline-block;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:8px 13px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.05;margin:20px 0 16px;letter-spacing:-1.7px}.hero p{font-size:17px;line-height:1.7;color:#dbe8ff;max-width:620px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.hero .gold{padding:14px 20px}.hero-card{background:#fff;color:var(--ink);border-radius:24px;padding:25px;box-shadow:0 25px 70px rgba(0,0,0,.2);transform:rotate(1deg)}.hero-card h3{margin:0 0 6px;color:var(--navy)}.hero-card p{color:var(--muted);font-size:13px;margin:0 0 18px}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#f5f7fc;border-radius:15px;padding:17px}.stat b{font-size:24px;color:var(--blue);display:block}.stat span{font-size:12px;color:var(--muted)}.section{padding:55px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:24px}.section-head h2{font-size:30px;margin:0;color:var(--navy);letter-spacing:-.7px}.section-head p{color:var(--muted);margin:7px 0 0}.searchbar{display:flex;gap:10px;max-width:490px;width:100%}.field{width:100%;border:1px solid #dce3ed;border-radius:11px;padding:12px 13px;background:#fff;color:var(--ink);outline:none}.field:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,99,235,.1)}textarea.field{min-height:100px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}.product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 4px 15px rgba(20,40,70,.035)}.product-img{height:175px;background:#edf2fa;display:grid;place-items:center;color:#9ba9bd;font-size:42px;overflow:hidden}.product-img img{width:100%;height:100%;object-fit:cover}.product-body{padding:15px}.tag{display:inline-block;background:#eef3ff;color:#315eb8;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}.product h3{font-size:15px;margin:10px 0 6px;line-height:1.35}.muted{color:var(--muted)}.small{font-size:12px}.price{font-size:20px;font-weight:900;color:var(--navy);margin:10px 0}.product-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.empty{grid-column:1/-1;text-align:center;padding:38px 15px;background:#fff;border:1px dashed #ccd5e2;border-radius:16px;color:var(--muted)}.benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.benefit{background:#fff;padding:22px;border:1px solid var(--line);border-radius:17px}.benefit .ico{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:#edf3ff;font-size:21px}.benefit h3{margin:13px 0 6px;font-size:16px;color:var(--navy)}.benefit p{font-size:13px;line-height:1.6;color:var(--muted);margin:0}.band{background:linear-gradient(120deg,#182f58,#315f9e);color:#fff;border-radius:23px;padding:30px;display:flex;justify-content:space-between;align-items:center;gap:20px}.band h2{margin:0 0 8px}.band p{margin:0;color:#dce7f7}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}.panel h3{margin:0 0 15px;color:var(--navy)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.formgroup{display:flex;flex-direction:column;gap:6px}.formgroup label{font-size:12px;font-weight:800;color:#526078}.full{grid-column:1/-1}.notice{padding:13px 15px;border-radius:12px;background:#fff8e7;color:#76530c;font-size:13px;line-height:1.5;margin:12px 0}.success{background:#eaf8f1;color:#126a49}.error{background:#fff0f0;color:#a62c38}.hidden{display:none!important}.pill{padding:5px 9px;border-radius:99px;background:#edf3ff;color:#315eb8;font-size:11px;font-weight:800}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-weight:750;color:#526078}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#65728a;background:#f8faff}.authbox{max-width:540px;margin:35px auto}.footer{background:#0c2142;color:#d8e2f1;padding:38px 0;margin-top:40px}.footer-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer a{color:#fff}.modal{position:fixed;inset:0;background:rgba(8,20,40,.62);z-index:50;display:grid;place-items:center;padding:18px}.modalbox{background:#fff;width:min(520px,100%);border-radius:20px;padding:24px;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#edf1f7;border-radius:50%;width:34px;height:34px;font-size:20px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:80;background:#102b55;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);max-width:90%;display:none}.loader{opacity:.65}.mobile-menu{display:none}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.hero-grid{grid-template-columns:1fr}.hero-card{max-width:470px}.benefits{grid-template-columns:repeat(2,1fr)}.navlinks{gap:12px}}
+@media(max-width:640px){.wrap{padding:0 14px}.navin{min-height:65px}.navlinks{display:none}.mobile-menu{display:inline-flex}.hero{padding:48px 0}.hero h1{font-size:39px}.section{padding:40px 0}.section-head{align-items:stretch;flex-direction:column}.searchbar{max-width:none}.grid{gap:10px}.product-img{height:130px}.product-body{padding:12px}.product h3{font-size:14px}.price{font-size:17px}.benefits{grid-template-columns:1fr 1fr}.benefit{padding:15px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.band{align-items:flex-start;flex-direction:column}.top .wrap{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><span>🇿🇲 Zambia's wholesale connection</span><span>Buy in bulk • Connect directly • Grow together</span></div></div>
+<header class="nav"><div class="wrap navin">
+<a class="brand" href="#home"><span class="logo">L</span><span>Lisa's Wholesale<br><span style="font-size:11px;color:#73819a;font-weight:700">MARKETPLACE · ZAMBIA</span></span></a>
+<nav class="navlinks"><a href="#products">Products</a><a href="#suppliers">Suppliers</a><a href="#how">How it works</a><a href="#join">Become a supplier</a></nav>
+<div class="row"><button class="btn outline" id="accountNav" onclick="openAccount()">Sign in</button><button class="btn primary" onclick="openAccount(true)">Join now</button></div>
+</div></header>
+
+<main id="home">
+<section class="hero"><div class="wrap hero-grid">
+<div><span class="eyebrow">A smarter way to wholesale</span><h1>Discover suppliers.<br>Buy wholesale.<br><span style="color:#ffd36a">Grow your business.</span></h1><p>Lisa's Wholesale Marketplace connects buyers and trusted suppliers across Zambia. Discover products, compare offers and contact suppliers directly.</p><div class="hero-actions"><a class="btn gold" href="#products">Explore products →</a><a class="btn" style="background:rgba(255,255,255,.13);color:white;border:1px solid rgba(255,255,255,.3)" href="#join">Become a supplier</a></div></div>
+<div class="hero-card"><h3>Wholesale made simple</h3><p>One marketplace. More business opportunities.</p><div class="statgrid"><div class="stat"><b>24/7</b><span>Browse anytime</span></div><div class="stat"><b>10+</b><span>Product categories</span></div><div class="stat"><b>ZMW</b><span>Local currency</span></div><div class="stat"><b>Direct</b><span>Supplier contact</span></div></div></div>
+</div></section>
+
+<section class="section" id="products"><div class="wrap">
+<div class="section-head"><div><h2>Explore wholesale products</h2><p>Find products and connect with suppliers directly.</p></div><div class="searchbar"><input id="searchProducts" class="field" placeholder="Search products or categories..."><button class="btn primary" onclick="loadProducts()">Search</button></div></div>
+<div class="row" style="margin-bottom:17px"><select class="field" style="max-width:220px" id="categoryFilter" onchange="renderProducts()"><option value="">All categories</option><option>Food & Beverages</option><option>Clothing & Fashion</option><option>Electronics</option><option>Beauty & Personal Care</option><option>Home & Living</option><option>Building Materials</option><option>Agriculture</option><option>Automotive</option><option>Health & Medical</option><option>Other</option></select><span class="small muted" id="productCount"></span></div>
+<div class="grid" id="productGrid"><div class="empty">Loading marketplace products…</div></div>
+</div></section>
+
+<section class="section" id="suppliers" style="background:#fff"><div class="wrap">
+<div class="section-head"><div><h2>Meet our suppliers</h2><p>Discover businesses offering wholesale products.</p></div></div>
+<div class="grid" id="supplierGrid"><div class="empty">Loading suppliers…</div></div>
+</div></section>
+
+<section class="section" id="how"><div class="wrap"><div class="section-head"><div><h2>How Lisa's Marketplace works</h2><p>Simple steps for buyers and suppliers.</p></div></div>
+<div class="benefits">
+<div class="benefit"><div class="ico">🔎</div><h3>1. Discover</h3><p>Browse approved products and supplier profiles across Zambia.</p></div>
+<div class="benefit"><div class="ico">💬</div><h3>2. Connect</h3><p>Contact suppliers to ask questions, request prices and discuss orders.</p></div>
+<div class="benefit"><div class="ico">🤝</div><h3>3. Make a deal</h3><p>Agree on quantities, delivery and payment directly with the supplier.</p></div>
+<div class="benefit"><div class="ico">📦</div><h3>4. Grow</h3><p>Build reliable business relationships and grow your wholesale trade.</p></div>
+</div></div></section>
+
+<section class="section" id="join"><div class="wrap"><div class="band"><div><h2>Are you a wholesale supplier?</h2><p>Join Lisa's Wholesale Marketplace for K250 per 12 months.</p></div><button class="btn gold" onclick="openAccount(true,'supplier')">Apply to become a supplier →</button></div>
+<div class="panel" style="margin-top:20px"><h3>Supplier membership information</h3><div class="row"><span class="pill">K250 / 12 months</span><span class="pill">Airtel Money</span><span class="pill">MTN MoMo</span><span class="pill">Zamtel Kwacha</span></div><p class="muted small" style="line-height:1.7;margin-bottom:0">Supplier applications are reviewed first. If approved, payment instructions are provided. Membership is activated only after payment has been manually verified by the Super Administrator. Products are separately reviewed before being published.</p></div>
+</div></section>
+
+<section class="section hidden" id="workspace"><div class="wrap">
+<div class="section-head"><div><h2 id="workspaceTitle">My account</h2><p id="workspaceSub">Manage your marketplace activity.</p></div><button class="btn outline" onclick="signOut()">Sign out</button></div>
+<div class="tabs" id="workspaceTabs"></div><div id="workspaceContent"></div>
+</div></section>
+</main>
+
+<footer class="footer"><div class="wrap footer-grid"><div><div class="brand" style="color:white"><span class="logo">L</span><span>Lisa's Wholesale Marketplace</span></div><p class="small" style="max-width:390px;line-height:1.7">Connecting buyers and suppliers across Zambia. Discover wholesale opportunities and build stronger businesses.</p></div><div><b>Marketplace</b><p><a href="#products">Browse products</a></p><p><a href="#suppliers">Find suppliers</a></p><p><a href="#join">Become a supplier</a></p></div><div><b>Support</b><p class="small">Zambia · ZMW</p><p class="small">Supplier membership: K250 / 12 months</p></div></div><div class="wrap small" style="border-top:1px solid #294064;padding-top:18px;margin-top:22px">© <span id="year"></span> Lisa's Wholesale Marketplace. All rights reserved.</div></footer>
+
+<div class="modal hidden" id="accountModal"><div class="modalbox"><div class="modalhead"><h2 id="authTitle">Welcome back</h2><button class="close" onclick="closeAccount()">×</button></div><div id="authNotice" class="notice hidden"></div>
+<div class="tabs"><button class="tab active" id="loginTab" onclick="setAuthMode('login')">Sign in</button><button class="tab" id="signupTab" onclick="setAuthMode('signup')">Create account</button></div>
+<form id="authForm" onsubmit="submitAuth(event)"><div class="formgrid"><div class="formgroup full hidden" id="nameGroup"><label>Full name</label><input class="field" id="authName" autocomplete="name"></div><div class="formgroup full"><label>Email address</label><input class="field" id="authEmail" type="email" required autocomplete="email"></div><div class="formgroup full"><label>Password</label><input class="field" id="authPassword" type="password" minlength="6" required autocomplete="current-password"></div></div><button class="btn primary" style="width:100%;margin-top:16px" id="authSubmit">Sign in</button></form>
+<p class="small muted" style="line-height:1.6;margin-bottom:0">Creating an account may require email confirmation. Check your inbox before signing in.</p></div></div>
+<div class="modal hidden" id="detailModal"><div class="modalbox"><div class="modalhead"><h2 id="detailTitle">Details</h2><button class="close" onclick="closeDetail()">×</button></div><div id="detailContent"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Supabase connection: public publishable key only. Never put a service-role key in this file. */
+const SUPABASE_URL = "https://ksvvrgokjsznuilxcgdq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vpcYHOY--NTaLS_uXXwPgA_YIVrJCFO";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let authMode = "login";
+let allProducts = [];
+let allSuppliers = [];
+let activeWorkspaceTab = "overview";
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = value => "K" + Number(value || 0).toLocaleString("en-ZM",{maximumFractionDigits:2});
+function toast(message){$("toast").textContent=message;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3500)}
+function showNotice(id,message,type=""){const el=$(id);el.textContent=message;el.className="notice "+type;el.classList.remove("hidden")}
+function hideNotice(id){$(id).classList.add("hidden")}
+$("year").textContent=new Date().getFullYear();
+
+async function init(){
+  const {data:{session}} = await db.auth.getSession();
+  currentUser=session?.user||null;
+  if(currentUser) await loadProfile();
+  updateAccountButton();
+  await loadProducts();
+  await loadSuppliers();
+  db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;setTimeout(async()=>{if(currentUser)await loadProfile();else currentProfile=null;updateAccountButton();if(currentUser)showWorkspace();else hideWorkspace()},0)});
+}
+function updateAccountButton(){$("accountNav").textContent=currentUser?(currentProfile?.full_name||currentUser.email||"My account").split(" ")[0]:"Sign in"}
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(error){console.error(error);return}
+ currentProfile=data;
+}
+function openAccount(signup=false,role="buyer"){
+ if(signup){setAuthMode("signup");$("accountModal").dataset.role=role}else{setAuthMode("login");$("accountModal").dataset.role="buyer"}
+ $("accountModal").classList.remove("hidden");
+}
+function closeAccount(){$("accountModal").classList.add("hidden")}
+function setAuthMode(mode){
+ authMode=mode;$("authTitle").textContent=mode==="login"?"Welcome back":"Create your free account";
+ $("loginTab").classList.toggle("active",mode==="login");$("signupTab").classList.toggle("active",mode==="signup");
+ $("nameGroup").classList.toggle("hidden",mode!=="signup");
+ $("authName").required=mode==="signup";
+ $("authSubmit").textContent=mode==="login"?"Sign in":"Create account";
+ $("authPassword").autocomplete=mode==="login"?"current-password":"new-password";
+ hideNotice("authNotice");
+}
+async function submitAuth(e){
+ e.preventDefault();const email=$("authEmail").value.trim();const password=$("authPassword").value;
+ $("authSubmit").disabled=true;
+ try{
+  if(authMode==="signup"){
+   const full_name=$("authName").value.trim();
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name}}});
+   if(error)throw error;
+   if(data.session){currentUser=data.user;await loadProfile();closeAccount();showWorkspace();toast("Account created successfully")}
+   else showNotice("authNotice","Account created. Please check your email and confirm your address, then return here to sign in.","success");
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+   currentUser=data.user;await loadProfile();closeAccount();showWorkspace();toast("Signed in successfully");
+  }
+ }catch(err){showNotice("authNotice",err.message||"Unable to complete account request.","error")}
+ finally{$("authSubmit").disabled=false}
+}
+async function signOut(){await db.auth.signOut();currentUser=null;currentProfile=null;hideWorkspace();updateAccountButton();toast("You have signed out")}
+function hideWorkspace(){$("workspace").classList.add("hidden")}
+function showWorkspace(){
+ if(!currentUser)return;
+ $("workspace").classList.remove("hidden");$("workspaceTitle").textContent="Welcome, "+(currentProfile?.full_name||currentUser.email);
+ $("workspaceSub").textContent="Your marketplace account and activity.";
+ renderWorkspaceTabs();renderWorkspace();$("workspace").scrollIntoView({behavior:"smooth"});
+}
+function renderWorkspaceTabs(){
+ const role=currentProfile?.role||"buyer";
+ let tabs=[["overview","Overview"]];
+ if(role==="buyer")tabs.push(["applications","Supplier application"]);
+ if(role==="supplier")tabs.push(["products","My products"],["membership","Membership"]);
+ if(role==="super_admin"||role==="admin")tabs.push(["admin-apps","Supplier applications"],["admin-products","Product reviews"]);
+ if(role==="super_admin")tabs.push(["admin-memberships","Membership control"]);
+ tabs.push(["profile","My profile"]);
+ $("workspaceTabs").innerHTML=tabs.map(([id,label])=>`<button class="tab ${activeWorkspaceTab===id?"active":""}" onclick="selectWorkspaceTab('${id}')">${label}</button>`).join("");
+}
+function selectWorkspaceTab(tab){activeWorkspaceTab=tab;renderWorkspaceTabs();renderWorkspace()}
+function renderWorkspace(){const role=currentProfile?.role||"buyer";const c=$("workspaceContent");
+ if(activeWorkspaceTab==="overview"){c.innerHTML=`<div class="panel"><h3>Account overview</h3><p class="muted">Signed in as <b>${esc(currentUser.email)}</b></p><p class="small muted">Account type: ${esc(role)}</p><div class="notice">Your account is connected to Lisa's Wholesale Marketplace. Available features depend on your verified account role and membership status.</div></div>`}
+ else if(activeWorkspaceTab==="applications")renderApplicationForm(c);
+ else if(activeWorkspaceTab==="products")renderSupplierProductForm(c);
+ else if(activeWorkspaceTab==="membership")renderMembership(c);
+ else if(activeWorkspaceTab==="admin-apps"||activeWorkspaceTab==="admin-products"||activeWorkspaceTab==="admin-memberships")renderAdminSection(c,activeWorkspaceTab);
+ else if(activeWorkspaceTab==="profile")renderProfile(c);
+}
+function renderApplicationForm(c){
+ c.innerHTML=`<div class="panel"><h3>Apply to become a supplier</h3><p class="muted small">Buyers can browse for free. Supplier membership costs K250 for 12 months. Your application will be reviewed before payment instructions are issued.</p><form id="supplierApplicationForm" onsubmit="submitSupplierApplication(event)"><div class="formgrid">
+<div class="formgroup"><label>Business name *</label><input class="field" name="business_name" required></div>
+<div class="formgroup"><label>Contact email *</label><input class="field" name="email" type="email" value="${esc(currentUser.email)}" required></div>
+<div class="formgroup"><label>Phone number *</label><input class="field" name="phone" required></div>
+<div class="formgroup"><label>WhatsApp number</label><input class="field" name="whatsapp"></div>
+<div class="formgroup"><label>Province *</label><input class="field" name="province" required></div>
+<div class="formgroup"><label>Town / District *</label><input class="field" name="town" required></div>
+<div class="formgroup full"><label>Business description *</label><textarea class="field" name="description" required></textarea></div>
+</div><button class="btn primary" style="margin-top:15px" id="applicationSubmitButton">Submit application</button></form><div id="applicationResult"></div></div>`;
+}
+async function submitSupplierApplication(e){
+ e.preventDefault();
+ if(!currentUser){$("applicationResult").innerHTML='<div class="notice error">Please sign in before submitting your application.</div>';return}
+ const form=e.target;
+ const f=new FormData(form);
+ const payload={
+  user_id:currentUser.id,
+  business_name:String(f.get("business_name")||"").trim(),
+  email:String(f.get("email")||"").trim(),
+  phone:String(f.get("phone")||"").trim(),
+  whatsapp:String(f.get("whatsapp")||"").trim(),
+  province:String(f.get("province")||"").trim(),
+  town:String(f.get("town")||"").trim(),
+  description:String(f.get("description")||"").trim()
+ };
+ const button=$("applicationSubmitButton");
+ button.disabled=true;
+ button.textContent="Submitting...";
+ $("applicationResult").innerHTML='<div class="notice">Submitting your supplier application...</div>';
+ try{
+  const {error}=await db.from("supplier_applications").insert(payload);
+  if(error)throw error;
+  $("applicationResult").innerHTML='<div class="notice success">Your supplier application has been submitted successfully. Please wait for administrator review before making any membership payment.</div>';
+  form.reset();
+  const emailInput=form.querySelector('[name="email"]');
+  if(emailInput)emailInput.value=currentUser.email||"";
+ }catch(err){
+  console.error("Supplier application submission failed:",err);
+  $("applicationResult").innerHTML=`<div class="notice error">Application could not be submitted: ${esc(err.message||"Unknown error")}</div>`;
+ }finally{
+  button.disabled=false;
+  button.textContent="Submit application";
+ }
+}
+function renderSupplierProductForm(c){
+ c.innerHTML=`<div class="panel"><h3>Add a wholesale product</h3><p class="notice">Only suppliers with an approved application, verified payment and active membership can publish products. New product listings are reviewed before they become public.</p><form id="newProductForm" onsubmit="submitProduct(event)"><div class="formgrid">
+<div class="formgroup"><label>Product name *</label><input class="field" name="name" required></div>
+<div class="formgroup"><label>Category *</label><select class="field" name="category" required><option value="">Choose category</option>${["Food & Beverages","Clothing & Fashion","Electronics","Beauty & Personal Care","Home & Living","Building Materials","Agriculture","Automotive","Health & Medical","Other"].map(x=>`<option>${x}</option>`).join("")}</select></div>
+<div class="formgroup"><label>Wholesale price (ZMW) *</label><input class="field" name="price" type="number" min="0" step=".01" required></div>
+<div class="formgroup"><label>Minimum order quantity</label><input class="field" name="minimum_order" type="number" min="1" value="1"></div>
+<div class="formgroup full"><label>Description *</label><textarea class="field" name="description" required></textarea></div>
+<div class="formgroup full"><label>Product photo</label><input class="field" name="photo" type="file" accept="image/*"></div>
+</div><button class="btn primary" style="margin-top:15px">Submit product for review</button></form><div id="productResult"></div></div>`;
+}
+async function submitProduct(e){
+ e.preventDefault();const f=new FormData(e.target);const file=f.get("photo");let image_url=null;
+ try{
+  if(file&&file.size){
+   const ext=(file.name.split(".").pop()||"jpg").toLowerCase();const path=`${currentUser.id}/${Date.now()}.${ext}`;
+   const {error:uploadError}=await db.storage.from("marketplace-products").upload(path,file,{upsert:false,contentType:file.type});
+   if(uploadError)throw uploadError;
+   image_url=db.storage.from("marketplace-products").getPublicUrl(path).data.publicUrl;
+  }
+  const payload={supplier_id:currentUser.id,name:f.get("name"),category:f.get("category"),price:Number(f.get("price")),minimum_order:Number(f.get("minimum_order")||1),description:f.get("description"),image_url,status:"pending"};
+  const {error}=await db.from("products").insert(payload);
+  if(error)throw error;
+  $("productResult").innerHTML='<div class="notice success">Product submitted. It will appear publicly after administrator review.</div>';e.target.reset();
+ }catch(err){$("productResult").innerHTML=`<div class="notice error">${esc(err.message)}<br><small>Product submission may need to be matched to the exact columns in your products table.</small></div>`}
+}
+async function renderMembership(c){
+ c.innerHTML=`<div class="panel"><h3>Supplier membership</h3><div class="row"><span class="pill">Annual membership</span><span class="pill">K250 / 12 months</span></div><p class="muted">Payment methods: Airtel Money, MTN Mobile Money or Zamtel Kwacha.</p><div class="notice">Membership payment verification and activation are controlled exclusively by the Super Administrator. Do not send money until your supplier application has been approved and you have received official payment instructions.</div><p class="small muted">Your membership status will be displayed here when the supplier account and membership record have been created and linked to your profile.</p></div>`;
+}
+function renderProfile(c){
+ c.innerHTML=`<div class="panel"><h3>My profile</h3><form onsubmit="saveProfile(event)"><div class="formgrid"><div class="formgroup"><label>Full name</label><input class="field" id="profileName" value="${esc(currentProfile?.full_name||"")}"></div><div class="formgroup"><label>Email address</label><input class="field" value="${esc(currentUser.email)}" disabled></div><div class="formgroup"><label>Phone</label><input class="field" id="profilePhone" value="${esc(currentProfile?.phone||"")}"></div></div><button class="btn primary" style="margin-top:14px">Save profile</button></form></div>`;
+}
+async function saveProfile(e){e.preventDefault();const {error}=await db.from("profiles").update({full_name:$("profileName").value.trim(),phone:$("profilePhone").value.trim()}).eq("id",currentUser.id);if(error){toast(error.message);return}await loadProfile();toast("Profile updated")}
+async function renderAdminSection(c,tab){
+ const role=currentProfile?.role;
+ if(!["super_admin","admin"].includes(role)){c.innerHTML='<div class="notice error">You do not have administrator permission.</div>';return}
+ if(tab==="admin-memberships"&&role!=="super_admin"){c.innerHTML='<div class="notice error">Only the Super Administrator can verify payments and activate memberships.</div>';return}
+ if(tab==="admin-apps"){
+  c.innerHTML='<div class="panel"><h3>Supplier applications</h3><div id="adminApplicationRows">Loading…</div></div>';
+  const {data,error}=await db.from("supplier_applications").select("*").order("created_at",{ascending:false});
+  if(error){$("adminApplicationRows").innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}
+  $("adminApplicationRows").innerHTML=(data||[]).map(x=>`<div class="panel"><b>${esc(x.business_name)}</b><p class="small muted">${esc(x.email||"")} · ${esc(x.phone||"")} · ${esc(x.town||"")}</p><span class="pill">${esc(x.status||"pending")}</span><p class="small">${esc(x.description||"")}</p><p class="small muted">Application review actions require the secured administrator workflow.</p></div>`).join("")||'<div class="empty">No supplier applications found.</div>';
+ }else if(tab==="admin-products"){
+  c.innerHTML='<div class="panel"><h3>Product reviews</h3><div id="adminProductRows">Loading…</div></div>';
+  const {data,error}=await db.from("products").select("*").eq("status","pending").order("created_at",{ascending:false});
+  if(error){$("adminProductRows").innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}
+  $("adminProductRows").innerHTML=(data||[]).map(x=>`<div class="panel"><b>${esc(x.name||x.product_name||"Product")}</b><p class="small muted">${esc(x.category||"")} · ${money(x.price)}</p><p class="small">${esc(x.description||"")}</p><span class="pill">Pending review</span></div>`).join("")||'<div class="empty">No products waiting for review.</div>';
+ }else{
+  c.innerHTML='<div class="panel"><h3>Membership payment control</h3><div class="notice">This section is reserved for the Super Administrator. Payment verification and membership activation must be completed using a secured server-side administrator function. This page does not allow browser-side changes to payment status.</div><p class="small muted">No payment will be marked as verified by this frontend.</p></div>';
+ }
+}
+
+async function loadProducts(){
+ $("productGrid").innerHTML='<div class="empty">Loading products…</div>';
+ const {data,error}=await db.from("products").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(60);
+ if(error){$("productGrid").innerHTML=`<div class="empty">Products could not be loaded yet. ${esc(error.message)}</div>`;return}
+ allProducts=data||[];renderProducts();
+}
+function renderProducts(){
+ const term=($("searchProducts").value||"").toLowerCase();const cat=$("categoryFilter").value;
+ const filtered=allProducts.filter(p=>{const name=p.name||p.product_name||p.title||"";return (!term||`${name} ${p.category||""} ${p.description||""}`.toLowerCase().includes(term))&&(!cat||p.category===cat)});
+ $("productCount").textContent=`${filtered.length} product${filtered.length===1?"":"s"} found`;
+ $("productGrid").innerHTML=filtered.map(p=>{
+  const name=p.name||p.product_name||p.title||"Wholesale product";const image=p.image_url||p.photo_url||p.image||"";
+  return `<article class="product"><div class="product-img">${image?`<img src="${esc(image)}" alt="${esc(name)}" loading="lazy">`:"📦"}</div><div class="product-body"><span class="tag">${esc(p.category||"Wholesale")}</span><h3>${esc(name)}</h3><div class="small muted">${esc(p.description||"Wholesale product listing").slice(0,90)}</div><div class="price">${money(p.price||p.wholesale_price)}</div><div class="product-foot"><span class="small muted">Min. order: ${esc(p.minimum_order||p.min_order||1)}</span><button class="btn soft" onclick="contactSupplier('${esc(p.supplier_id||"")}')">Contact</button></div></div></article>`;
+ }).join("")||'<div class="empty">No approved products are listed yet. Please check again soon.</div>';
+}
+async function loadSuppliers(){
+ $("supplierGrid").innerHTML='<div class="empty">Loading suppliers…</div>';
+ const {data,error}=await db.from("suppliers").select("*").eq("verified",true).limit(24);
+ if(error){$("supplierGrid").innerHTML=`<div class="empty">Supplier directory is not available yet. ${esc(error.message)}</div>`;return}
+ allSuppliers=data||[];
+ $("supplierGrid").innerHTML=allSuppliers.map(s=>`<article class="product"><div class="product-body" style="padding:20px"><div class="logo" style="margin-bottom:14px">🏢</div><h3>${esc(s.business_name||"Supplier")}</h3><p class="small muted">${esc(s.town||"Zambia")} · ${esc(s.province||"")}</p><p class="small">${esc(s.description||"Verified marketplace supplier")}</p><span class="pill">Verified supplier</span><div class="product-foot"><span class="small muted">Zambia</span><button class="btn soft" onclick="contactSupplier('${esc(s.id)}')">Contact</button></div></div></article>`).join("")||'<div class="empty">Verified suppliers will appear here.</div>';
+}
+async function contactSupplier(supplierId){
+ if(!currentUser){openAccount();toast("Please sign in to contact a supplier.");return}
+ const supplier=allSuppliers.find(s=>s.id===supplierId);
+ if(supplier?.phone){location.href=`tel:${encodeURIComponent(supplier.phone)}`;return}
+ toast("Supplier contact details are not available on this listing yet.");
+}
+$("searchProducts").addEventListener("input",renderProducts);
+window.addEventListener("load",init);
+</script>
+</body>
+</html>
