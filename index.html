@@ -73,6 +73,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 let currentUser = null;
 let currentProfile = null;
+let currentAdminRole = null;
 let authMode = "login";
 let allProducts = [];
 let allSuppliers = [];
@@ -89,17 +90,26 @@ $("year").textContent=new Date().getFullYear();
 async function init(){
   const {data:{session}} = await db.auth.getSession();
   currentUser=session?.user||null;
-  if(currentUser) await loadProfile();
+  if(currentUser) { await loadProfile(); await loadAdminRole(); }
   updateAccountButton();
   await loadProducts();
   await loadSuppliers();
-  db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;setTimeout(async()=>{if(currentUser)await loadProfile();else currentProfile=null;updateAccountButton();if(currentUser)showWorkspace();else hideWorkspace()},0)});
+  db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;setTimeout(async()=>{if(currentUser){await loadProfile();await loadAdminRole()}else{currentProfile=null;currentAdminRole=null}updateAccountButton();if(currentUser)showWorkspace();else hideWorkspace()},0)});
 }
 function updateAccountButton(){$("accountNav").textContent=currentUser?(currentProfile?.full_name||currentUser.email||"My account").split(" ")[0]:"Sign in"}
 async function loadProfile(){
  const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
  if(error){console.error(error);return}
  currentProfile=data;
+}
+async function loadAdminRole(){
+ currentAdminRole=null;
+ if(!currentUser)return;
+ try{
+  const {data,error}=await db.rpc("current_marketplace_admin_role");
+  if(error){console.warn("Admin role check:",error.message);return}
+  if(data==="super_admin"||data==="admin")currentAdminRole=data;
+ }catch(err){console.warn("Admin role check failed:",err)}
 }
 function openAccount(signup=false,role="buyer"){
  if(signup){setAuthMode("signup");$("accountModal").dataset.role=role}else{setAuthMode("login");$("accountModal").dataset.role="buyer"}
@@ -123,16 +133,16 @@ async function submitAuth(e){
    const full_name=$("authName").value.trim();
    const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name}}});
    if(error)throw error;
-   if(data.session){currentUser=data.user;await loadProfile();closeAccount();showWorkspace();toast("Account created successfully")}
+   if(data.session){currentUser=data.user;await loadProfile();await loadAdminRole();closeAccount();showWorkspace();toast("Account created successfully")}
    else showNotice("authNotice","Account created. Please check your email and confirm your address, then return here to sign in.","success");
   }else{
    const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
-   currentUser=data.user;await loadProfile();closeAccount();showWorkspace();toast("Signed in successfully");
+   currentUser=data.user;await loadProfile();await loadAdminRole();closeAccount();showWorkspace();toast(currentAdminRole?"Administrator signed in successfully":"Signed in successfully");
   }
  }catch(err){showNotice("authNotice",err.message||"Unable to complete account request.","error")}
  finally{$("authSubmit").disabled=false}
 }
-async function signOut(){await db.auth.signOut();currentUser=null;currentProfile=null;hideWorkspace();updateAccountButton();toast("You have signed out")}
+async function signOut(){await db.auth.signOut();currentUser=null;currentProfile=null;currentAdminRole=null;hideWorkspace();updateAccountButton();toast("You have signed out")}
 function hideWorkspace(){$("workspace").classList.add("hidden")}
 function showWorkspace(){
  if(!currentUser)return;
@@ -141,18 +151,19 @@ function showWorkspace(){
  renderWorkspaceTabs();renderWorkspace();$("workspace").scrollIntoView({behavior:"smooth"});
 }
 function renderWorkspaceTabs(){
- const role=currentProfile?.role||"buyer";
+ const role=currentAdminRole||(currentProfile?.role||"buyer");
  let tabs=[["overview","Overview"]];
  if(role==="buyer")tabs.push(["applications","Supplier application"]);
  if(role==="supplier")tabs.push(["products","My products"],["membership","Membership"]);
- if(role==="super_admin"||role==="admin")tabs.push(["admin-apps","Supplier applications"],["admin-products","Product reviews"]);
+ if(role==="super_admin"||role==="admin")tabs.push(["admin-overview","Admin dashboard"],["admin-apps","Supplier applications"],["admin-products","Product reviews"]);
  if(role==="super_admin")tabs.push(["admin-memberships","Membership control"]);
  tabs.push(["profile","My profile"]);
  $("workspaceTabs").innerHTML=tabs.map(([id,label])=>`<button class="tab ${activeWorkspaceTab===id?"active":""}" onclick="selectWorkspaceTab('${id}')">${label}</button>`).join("");
 }
 function selectWorkspaceTab(tab){activeWorkspaceTab=tab;renderWorkspaceTabs();renderWorkspace()}
-function renderWorkspace(){const role=currentProfile?.role||"buyer";const c=$("workspaceContent");
- if(activeWorkspaceTab==="overview"){c.innerHTML=`<div class="panel"><h3>Account overview</h3><p class="muted">Signed in as <b>${esc(currentUser.email)}</b></p><p class="small muted">Account type: ${esc(role)}</p><div class="notice">Your account is connected to Lisa's Wholesale Marketplace. Available features depend on your verified account role and membership status.</div></div>`}
+function renderWorkspace(){const role=currentAdminRole||(currentProfile?.role||"buyer");const c=$("workspaceContent");
+ if(activeWorkspaceTab==="admin-overview")renderAdminDashboard(c);
+ else if(activeWorkspaceTab==="overview"){c.innerHTML=`<div class="panel"><h3>Account overview</h3><p class="muted">Signed in as <b>${esc(currentUser.email)}</b></p><p class="small muted">Account type: ${esc(role)}</p><div class="notice">Your account is connected to Lisa's Wholesale Marketplace. Available features depend on your verified account role and membership status.</div></div>`}
  else if(activeWorkspaceTab==="applications")renderApplicationForm(c);
  else if(activeWorkspaceTab==="products")renderSupplierProductForm(c);
  else if(activeWorkspaceTab==="membership")renderMembership(c);
@@ -236,8 +247,24 @@ function renderProfile(c){
  c.innerHTML=`<div class="panel"><h3>My profile</h3><form onsubmit="saveProfile(event)"><div class="formgrid"><div class="formgroup"><label>Full name</label><input class="field" id="profileName" value="${esc(currentProfile?.full_name||"")}"></div><div class="formgroup"><label>Email address</label><input class="field" value="${esc(currentUser.email)}" disabled></div><div class="formgroup"><label>Phone</label><input class="field" id="profilePhone" value="${esc(currentProfile?.phone||"")}"></div></div><button class="btn primary" style="margin-top:14px">Save profile</button></form></div>`;
 }
 async function saveProfile(e){e.preventDefault();const {error}=await db.from("profiles").update({full_name:$("profileName").value.trim(),phone:$("profilePhone").value.trim()}).eq("id",currentUser.id);if(error){toast(error.message);return}await loadProfile();toast("Profile updated")}
+async function renderAdminDashboard(c){
+ const role=currentAdminRole;
+ if(!["super_admin","admin"].includes(role)){c.innerHTML='<div class="notice error">You do not have administrator permission.</div>';return}
+ c.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><div><h3 style="margin-bottom:5px">Lisa's Marketplace Administration</h3><p class="small muted">Signed in as ${esc(currentUser.email)}</p></div><span class="pill">${role==="super_admin"?"SUPER ADMINISTRATOR":"ADMINISTRATOR"}</span></div><p class="muted">Welcome to your administration area. Use the sections below to review marketplace activity.</p><div class="row"><button class="btn primary" onclick="selectWorkspaceTab('admin-apps')">Review supplier applications</button><button class="btn soft" onclick="selectWorkspaceTab('admin-products')">Review products</button>${role==="super_admin"?'<button class="btn gold" onclick="selectWorkspaceTab(&quot;admin-memberships&quot;)">Membership control</button>':''}</div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div class="panel"><div class="small muted">Supplier applications</div><div id="adminStatApps" style="font-size:28px;font-weight:900;color:var(--navy)">…</div></div><div class="panel"><div class="small muted">Pending products</div><div id="adminStatProducts" style="font-size:28px;font-weight:900;color:var(--navy)">…</div></div>${role==="super_admin"?'<div class="panel"><div class="small muted">Membership records</div><div id="adminStatMemberships" style="font-size:28px;font-weight:900;color:var(--navy)">…</div></div>':''}</div><div class="notice">Security: payment verification and membership activation are reserved for the Super Administrator. Product and supplier approval actions will only work once their secure database actions are connected.</div>`;
+ const appQ=db.from("supplier_applications").select("id",{count:"exact",head:true});
+ const prodQ=db.from("products").select("id",{count:"exact",head:true}).eq("status","pending");
+ const [apps,products]=await Promise.all([appQ,prodQ]);
+ if($("adminStatApps"))$("adminStatApps").textContent=apps.error?"—":String(apps.count??0);
+ if($("adminStatProducts"))$("adminStatProducts").textContent=products.error?"—":String(products.count??0);
+ if(role==="super_admin"){
+  const memberships=await db.from("memberships").select("id",{count:"exact",head:true});
+  if($("adminStatMemberships"))$("adminStatMemberships").textContent=memberships.error?"—":String(memberships.count??0);
+ }
+ if(apps.error||products.error)toast("Some dashboard totals are hidden by database permissions. The admin role was recognised.");
+}
+
 async function renderAdminSection(c,tab){
- const role=currentProfile?.role;
+ const role=currentAdminRole;
  if(!["super_admin","admin"].includes(role)){c.innerHTML='<div class="notice error">You do not have administrator permission.</div>';return}
  if(tab==="admin-memberships"&&role!=="super_admin"){c.innerHTML='<div class="notice error">Only the Super Administrator can verify payments and activate memberships.</div>';return}
  if(tab==="admin-apps"){
