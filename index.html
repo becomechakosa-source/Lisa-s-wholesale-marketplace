@@ -30,66 +30,20 @@
 const SUPABASE_URL="https://ksvvrgokjsznuilxcgdq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_vpcYHOY--NTaLS_uXXwPgA_YIVrJCFO";
 const SUPER_ADMIN_ID="9ee56a17-abaa-424d-986f-d7e782f11ed5";
-
-/* Initialise basic page helpers before connecting to Supabase.
-   This keeps the Sign in window responsive even if a CDN is unavailable. */
 let currentUser=null,currentProfile=null,currentAdminRole=null,authMode="login",allProducts=[],allSuppliers=[],activeWorkspaceTab="overview",selectedConversationId=null,chatConversations=[],chatPollHandle=null;
-const $=id=>document.getElementById(id);
-let db=null;
-try{
-  if(window.supabase && typeof window.supabase.createClient==="function"){
-    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-  }else{
-    console.error("Supabase library did not load from either CDN.");
-  }
-}catch(connectionError){
-  console.error("Supabase initialisation failed:",connectionError);
-}
+const $=id=>document.getElementById(id);let db=null;
+try{if(window.supabase&&typeof window.supabase.createClient==="function"){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)}else{console.error("Supabase library did not load from either CDN.")}}catch(connectionError){console.error("Supabase initialisation failed:",connectionError)}
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=value=>"K"+Number(value||0).toLocaleString("en-ZM",{maximumFractionDigits:2});
 function toast(message){$("toast").textContent=message;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3500)}
 function showNotice(id,message,type=""){const el=$(id);el.textContent=message;el.className="notice "+type;el.classList.remove("hidden")}
 function hideNotice(id){$(id).classList.add("hidden")}
 $("year").textContent=new Date().getFullYear();
-async function init(){
-  updateAccountButton();
-  if(!db){
-    const grid=$("productGrid");
-    if(grid)grid.innerHTML='<div class="empty">The marketplace connection could not start. Please refresh the page or try again when your internet connection is stable.</div>';
-    const suppliers=$("supplierGrid");
-    if(suppliers)suppliers.innerHTML='<div class="empty">Supplier information is temporarily unavailable.</div>';
-    return;
-  }
-  try{
-    const {data:{session}}=await db.auth.getSession();
-    currentUser=session?.user||null;
-    if(currentUser){await loadProfile();await loadAdminRole()}
-    updateAccountButton();
-    await loadProducts();
-    await loadSuppliers();
-    db.auth.onAuthStateChange((_event,session)=>{
-      currentUser=session?.user||null;
-      setTimeout(async()=>{
-        if(currentUser){await loadProfile();await loadAdminRole()}
-        else{currentProfile=null;currentAdminRole=null;stopChatPolling()}
-        updateAccountButton();
-        if(currentUser)showWorkspace();else hideWorkspace();
-      },0);
-    });
-  }catch(initError){
-    console.error("Marketplace startup failed:",initError);
-    toast("The marketplace could not connect. Please refresh and try again.");
-  }
-}
+async function init(){updateAccountButton();if(!db){const grid=$("productGrid");if(grid)grid.innerHTML='<div class="empty">The marketplace connection could not start. Please refresh the page or try again when your internet connection is stable.</div>';const suppliers=$("supplierGrid");if(suppliers)suppliers.innerHTML='<div class="empty">Supplier information is temporarily unavailable.</div>';return}try{const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;if(currentUser){await loadProfile();await loadAdminRole()}updateAccountButton();await loadProducts();await loadSuppliers();db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;setTimeout(async()=>{if(currentUser){await loadProfile();await loadAdminRole()}else{currentProfile=null;currentAdminRole=null;stopChatPolling()}updateAccountButton();if(currentUser)showWorkspace();else hideWorkspace()},0)})}catch(initError){console.error("Marketplace startup failed:",initError);toast("The marketplace could not connect. Please refresh and try again.")}}
 function updateAccountButton(){$("accountNav").textContent=currentUser?(currentProfile?.full_name||currentUser.email||"My account").split(" ")[0]:"Sign in"}
 async function loadProfile(){const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();if(error){console.error(error);return}currentProfile=data}
 async function loadAdminRole(){currentAdminRole=null;if(!currentUser)return;try{const {data,error}=await db.rpc("current_marketplace_admin_role");if(error){console.warn("Admin role check:",error.message);return}if(data==="super_admin"||data==="admin")currentAdminRole=data}catch(err){console.warn(err)}}
-function openAccount(signup=false,role="buyer"){
-  if(signup){setAuthMode("signup");$("accountModal").dataset.role=role}
-  else{setAuthMode("login");$("accountModal").dataset.role="buyer"}
-  $("accountModal").classList.remove("hidden");
-  if(!db)showNotice("authNotice","The sign-in service has not loaded. Please check your internet connection, refresh the page, and try again.","error");
-}
+function openAccount(signup=false,role="buyer"){if(signup){setAuthMode("signup");$("accountModal").dataset.role=role}else{setAuthMode("login");$("accountModal").dataset.role="buyer"}$("accountModal").classList.remove("hidden");if(!db)showNotice("authNotice","The sign-in service has not loaded. Please check your internet connection, refresh the page, and try again.","error")}
 function closeAccount(){$("accountModal").classList.add("hidden")}
 function setAuthMode(mode){authMode=mode;$("authTitle").textContent=mode==="login"?"Welcome back":"Create your free account";$("loginTab").classList.toggle("active",mode==="login");$("signupTab").classList.toggle("active",mode==="signup");$("nameGroup").classList.toggle("hidden",mode!=="signup");$("authName").required=mode==="signup";$("authSubmit").textContent=mode==="login"?"Sign in":"Create account";$("authPassword").autocomplete=mode==="login"?"current-password":"new-password";hideNotice("authNotice")}
 async function submitAuth(e){e.preventDefault();if(!db){showNotice("authNotice","The sign-in service is unavailable. Please refresh the page and try again when your internet connection is working.","error");return}const email=$("authEmail").value.trim(),password=$("authPassword").value;$("authSubmit").disabled=true;try{if(authMode==="signup"){const full_name=$("authName").value.trim();const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name}}});if(error)throw error;if(data.session){currentUser=data.user;await loadProfile();await loadAdminRole();closeAccount();showWorkspace();toast("Account created successfully")}else showNotice("authNotice","Account created. Please check your email and confirm your address, then return here to sign in.","success")}else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await loadProfile();await loadAdminRole();closeAccount();showWorkspace();toast("Signed in successfully")}}catch(err){showNotice("authNotice",err.message||"Unable to complete account request.","error")}finally{$("authSubmit").disabled=false}}
@@ -111,7 +65,46 @@ function renderMembership(c){c.innerHTML=`<div class="panel"><h3>Supplier member
 function renderProfile(c){c.innerHTML=`<div class="panel"><h3>My profile</h3><form onsubmit="saveProfile(event)"><div class="formgrid"><div class="formgroup"><label>Full name</label><input class="field" id="profileName" value="${esc(currentProfile?.full_name||"")}"></div><div class="formgroup"><label>Email address</label><input class="field" value="${esc(currentUser.email)}" disabled></div><div class="formgroup"><label>Phone</label><input class="field" id="profilePhone" value="${esc(currentProfile?.phone||"")}"></div></div><button class="btn primary" style="margin-top:14px">Save profile</button></form></div>`}
 async function saveProfile(e){e.preventDefault();const {error}=await db.from("profiles").update({full_name:$("profileName").value.trim(),phone:$("profilePhone").value.trim()}).eq("id",currentUser.id);if(error){toast(error.message);return}await loadProfile();toast("Profile updated")}
 async function renderAdminDashboard(c){if(!["super_admin","admin"].includes(currentAdminRole)){c.innerHTML='<div class="notice error">Administrator permission required.</div>';return}c.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><div><h3>Lisa's Marketplace Administration</h3><p class="small muted">${esc(currentUser.email)}</p></div><span class="pill">${currentAdminRole==="super_admin"?"SUPER ADMINISTRATOR":"ADMINISTRATOR"}</span></div><div class="row"><button class="btn primary" onclick="selectWorkspaceTab('admin-apps')">Supplier applications</button><button class="btn soft" onclick="selectWorkspaceTab('admin-products')">Product reviews</button>${currentAdminRole==="super_admin"?'<button class="btn gold" onclick="selectWorkspaceTab(\'admin-memberships\')">Membership control</button><button class="btn dark" onclick="selectWorkspaceTab(\'admin-marketplace-products\')">Marketplace products</button>':''}</div><div class="notice">Limited administrators cannot verify payments, activate memberships or manage administrator privileges. Private buyer-supplier conversations are not visible to administrators unless they are a participant.</div></div>`}
-async function renderAdminSection(c,tab){if(!["super_admin","admin"].includes(currentAdminRole)){c.innerHTML='<div class="notice error">Administrator permission required.</div>';return}if(tab==="admin-memberships"){if(currentAdminRole!=="super_admin"){c.innerHTML='<div class="notice error">Only the Super Administrator can access membership control.</div>';return}c.innerHTML='<div class="panel"><h3>Membership payment control</h3><div class="notice">Payment verification and membership activation must be completed through a secured Super Administrator workflow. This page does not perform browser-side payment verification or activation.</div></div>';return}if(tab==="admin-apps"){c.innerHTML='<div class="panel"><h3>Supplier applications</h3><div id="adminApplicationRows">Loading…</div></div>';const {data,error}=await db.from("supplier_applications").select("*").order("created_at",{ascending:false});if(error){$("adminApplicationRows").innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}$("adminApplicationRows").innerHTML=(data||[]).map(x=>`<div class="panel"><b>${esc(x.business_name)}</b><p class="small muted">${esc(x.email||"")} · ${esc(x.phone||"")} · ${esc(x.town||"")}</p><span class="pill">${esc(x.status||"pending")}</span><p class="small">${esc(x.description||"")}</p></div>`).join("")||'<div class="empty">No supplier applications found.</div>'}else{c.innerHTML='<div class="panel"><h3>Product reviews</h3><p class="small muted">Approved products are published. Marketplace-owned and supplier products are both reviewed.</p><div id="adminProductRows">Loading…</div></div>';const {data,error}=await db.from("products").select("*").eq("status","pending").order("created_at",{ascending:false});if(error){$("adminProductRows").innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}$("adminProductRows").innerHTML=(data||[]).map(x=>`<div class="panel"><b>${esc(x.product_name||"Product")}</b><p class="small muted">${esc(x.category||"")} · ${money(x.price)}</p><p class="small">${esc(x.description||"")}</p>${productImageUrl(x)?`<img src="${esc(productImageUrl(x))}" style="max-width:150px;border-radius:10px;display:block;margin:10px 0">`:""}<span class="pill">Pending review</span><div class="row" style="margin-top:12px"><button class="btn primary" onclick="reviewProduct('${esc(x.id)}','approved',this)">Approve</button><button class="btn danger" onclick="reviewProduct('${esc(x.id)}','rejected',this)">Reject</button></div></div>`).join("")||'<div class="empty">No products waiting for review.</div>'}}
+
+/* Supplier applications: approval/rejection changes only the application status.
+   It does NOT create/verify a supplier, take payment, or activate membership. */
+async function renderAdminSection(c,tab){
+  if(!["super_admin","admin"].includes(currentAdminRole)){c.innerHTML='<div class="notice error">Administrator permission required.</div>';return}
+  if(tab==="admin-memberships"){
+    if(currentAdminRole!=="super_admin"){c.innerHTML='<div class="notice error">Only the Super Administrator can access membership control.</div>';return}
+    c.innerHTML='<div class="panel"><h3>Membership payment control</h3><div class="notice">Payment verification and membership activation must be completed through a secured Super Administrator workflow. This page does not perform browser-side payment verification or activation.</div></div>';return;
+  }
+  if(tab==="admin-apps"){
+    c.innerHTML='<div class="panel"><h3>Supplier applications</h3><p class="small muted">Review each application. Approval does not verify payment or activate supplier membership.</p><div id="adminApplicationRows">Loading…</div></div>';
+    const {data,error}=await db.from("supplier_applications").select("*").order("created_at",{ascending:false});
+    const rows=$("adminApplicationRows");if(!rows)return;
+    if(error){rows.innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return;}
+    rows.innerHTML=(data||[]).map(x=>{
+      const status=String(x.status||"pending").toLowerCase();
+      const actions=status==="pending"?`<div class="row" style="margin-top:12px"><button class="btn primary" onclick="reviewSupplierApplication('${esc(x.id)}','approved',this)">Approve application</button><button class="btn danger" onclick="reviewSupplierApplication('${esc(x.id)}','rejected',this)">Reject application</button></div>`:"";
+      return `<div class="panel"><div class="row" style="justify-content:space-between"><b>${esc(x.business_name||"Unnamed business")}</b><span class="pill">${esc(status)}</span></div><p class="small muted">Email: ${esc(x.email||"—")} · Phone: ${esc(x.phone||"—")}</p><p class="small muted">WhatsApp: ${esc(x.whatsapp||"—")} · Town: ${esc(x.town||"—")} · Province: ${esc(x.province||"—")}</p><p class="small">${esc(x.description||"")}</p>${actions}</div>`;
+    }).join("")||'<div class="empty">No supplier applications found.</div>';
+    return;
+  }
+  c.innerHTML='<div class="panel"><h3>Product reviews</h3><p class="small muted">Approved products are published. Marketplace-owned and supplier products are both reviewed.</p><div id="adminProductRows">Loading…</div></div>';
+  const {data,error}=await db.from("products").select("*").eq("status","pending").order("created_at",{ascending:false});
+  if(error){$("adminProductRows").innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return;}
+  $("adminProductRows").innerHTML=(data||[]).map(x=>`<div class="panel"><b>${esc(x.product_name||"Product")}</b><p class="small muted">${esc(x.category||"")} · ${money(x.price)}</p><p class="small">${esc(x.description||"")}</p>${productImageUrl(x)?`<img src="${esc(productImageUrl(x))}" style="max-width:150px;border-radius:10px;display:block;margin:10px 0">`:""}<span class="pill">Pending review</span><div class="row" style="margin-top:12px"><button class="btn primary" onclick="reviewProduct('${esc(x.id)}','approved',this)">Approve</button><button class="btn danger" onclick="reviewProduct('${esc(x.id)}','rejected',this)">Reject</button></div></div>`).join("")||'<div class="empty">No products waiting for review.</div>';
+}
+async function reviewSupplierApplication(id,status,button){
+  if(!["super_admin","admin"].includes(currentAdminRole)){toast("Administrator permission required.");return;}
+  if(!["approved","rejected"].includes(status)){toast("Invalid application decision.");return;}
+  const action=status==="approved"?"approve":"reject";
+  if(!confirm(`Are you sure you want to ${action} this supplier application? This will only update the application status. It will not activate membership or verify payment.`))return;
+  const buttons=button?.parentElement?.querySelectorAll("button");if(buttons)buttons.forEach(b=>b.disabled=true);
+  try{
+    const {data,error}=await db.rpc("review_supplier_application",{p_application_id:id,p_status:status});
+    if(error)throw error;
+    if(data!==true)throw new Error("The application was not updated. It may already have been reviewed.");
+    toast("Supplier application "+status+".");
+    await renderAdminSection($("workspaceContent"),"admin-apps");
+  }catch(err){toast("Application review failed: "+(err.message||"Unknown error"));if(buttons)buttons.forEach(b=>b.disabled=false);}
+}
 async function reviewProduct(id,status,button){if(!["super_admin","admin"].includes(currentAdminRole))return toast("Administrator permission required.");if(!confirm(`Are you sure you want to ${status} this product?`))return;button.disabled=true;try{const {data,error}=await db.from("products").update({status}).eq("id",id).eq("status","pending").select("id");if(error)throw error;if(!data?.length)throw new Error("Product not updated. Check database permissions or whether it was already reviewed.");toast("Product "+status+".");await loadProducts();renderAdminSection($("workspaceContent"),"admin-products")}catch(err){toast(err.message);button.disabled=false}}
 function productImageUrl(p){const u=p?.image_urls;if(Array.isArray(u))return u.find(x=>typeof x==="string"&&x.trim())||"";return typeof u==="string"?u:""}
 async function loadProducts(){$("productGrid").innerHTML='<div class="empty">Loading products…</div>';const {data,error}=await db.from("products").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(60);if(error){$("productGrid").innerHTML=`<div class="empty">Products could not be loaded. ${esc(error.message)}</div>`;return}allProducts=data||[];renderProducts()}
@@ -121,8 +114,7 @@ const MARKETPLACE_CONTACT_PHONE="0979871703";
 function cleanPhone(v){return String(v||"").trim().replace(/[^+0-9]/g,"")}
 function whatsappNumber(v){let n=cleanPhone(v).replace(/^\+/,"");if(n.startsWith("0"))n="260"+n.slice(1);else if(n.startsWith("00"))n=n.slice(2);return n}
 async function contactSupplier(supplierId){let contact={phone:MARKETPLACE_CONTACT_PHONE,whatsapp:MARKETPLACE_CONTACT_PHONE,business_name:"Lisa's Wholesale Marketplace"};if(supplierId){let s=allSuppliers.find(x=>x.id===supplierId);if(!s){const r=await db.from("suppliers").select("business_name,phone,whatsapp").eq("id",supplierId).maybeSingle();if(r.error){toast("Could not load supplier contact details.");return}s=r.data}if(!s){toast("Supplier contact profile not found.");return}contact={...s,phone:s.phone||MARKETPLACE_CONTACT_PHONE,whatsapp:s.whatsapp||s.phone||MARKETPLACE_CONTACT_PHONE}}const phone=cleanPhone(contact.phone),wa=whatsappNumber(contact.whatsapp||contact.phone),name=contact.business_name||"Supplier";const actions=[];if(phone)actions.push(`<a class="btn primary" style="width:100%;margin-top:10px" href="tel:${esc(phone)}">📞 Call ${esc(phone)}</a>`);if(wa)actions.push(`<a class="btn soft" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">💬 WhatsApp</a>`);const modal=document.createElement("div");modal.className="modal";modal.innerHTML=`<div class="modalbox"><div class="modalhead"><h3>Contact ${esc(name)}</h3><button class="close">×</button></div><p class="small muted">Choose to call or WhatsApp this ${supplierId?"supplier":"marketplace"}.</p>${actions.join("")}</div>`;modal.querySelector(".close").onclick=()=>modal.remove();modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal)}
-/* Private product chat: conversations are opened only for the signed-in user and the intended supplier/account. */
-async function openProductChat(productId){if(!currentUser){openAccount();showNotice("authNotice","Please sign in or create a free buyer account before starting a private product chat.","");return}try{toast("Opening private conversation…");const {data,error}=await db.rpc("start_private_product_conversation",{p_product_id:productId});if(error)throw error;if(!data)throw new Error("The conversation could not be started.");selectedConversationId=data;activeWorkspaceTab="messages";showWorkspace();}catch(err){console.error("Start chat:",err);toast(err.message||"Could not start chat. Please try again.")}}
+async function openProductChat(productId){if(!currentUser){openAccount();showNotice("authNotice","Please sign in or create a free buyer account before starting a private product chat.","");return}try{toast("Opening private conversation…");const {data,error}=await db.rpc("start_private_product_conversation",{p_product_id:productId});if(error)throw error;if(!data)throw new Error("The conversation could not be started.");selectedConversationId=data;activeWorkspaceTab="messages";showWorkspace()}catch(err){console.error("Start chat:",err);toast(err.message||"Could not start chat. Please try again.")}}
 function stopChatPolling(){if(chatPollHandle){clearInterval(chatPollHandle);chatPollHandle=null}}
 async function renderChatInbox(c){stopChatPolling();selectedConversationId=null;c.innerHTML=`<div class="panel"><h3>Private messages</h3><p class="small muted">Your conversations are private to their participants. Administrators do not receive blanket access to buyer-supplier chats.</p><div class="chat-layout"><aside class="chat-list"><h3>Conversations</h3><div id="chatConversationList" class="chat-placeholder">Loading conversations…</div></aside><section class="chat-window"><div id="chatHeading" class="chat-heading">Choose a conversation</div><div id="chatMessages" class="chat-messages"><div class="chat-placeholder">Select a conversation to view messages.</div></div><form id="chatCompose" class="chat-compose" onsubmit="sendChatMessage(event)"><input id="chatInput" class="field" placeholder="Write a message…" maxlength="4000" autocomplete="off" disabled><button id="chatSend" class="btn primary" disabled>Send</button></form></section></div></div>`;await loadChatConversations();chatPollHandle=setInterval(()=>{if(activeWorkspaceTab==="messages"&&currentUser){loadChatConversations(true);if(selectedConversationId)loadChatMessages(selectedConversationId,true)}},12000)}
 async function loadChatConversations(quiet=false){if(!currentUser)return;const list=$("chatConversationList");if(!list)return;try{const {data:parts,error:pErr}=await db.from("conversation_participants").select("conversation_id").eq("user_id",currentUser.id);if(pErr)throw pErr;const ids=(parts||[]).map(p=>p.conversation_id);if(!ids.length){list.innerHTML='<div class="chat-placeholder">No conversations yet. Open a product and select “Chat Online” to contact its supplier privately.</div>';chatConversations=[];return}const {data:convs,error:cErr}=await db.from("conversations").select("id,created_at").in("id",ids).order("created_at",{ascending:false});if(cErr)throw cErr;const {data:members,error:mErr}=await db.from("conversation_participants").select("conversation_id,user_id").in("conversation_id",ids);if(mErr)throw mErr;const otherIds=[...new Set((members||[]).filter(m=>m.user_id!==currentUser.id).map(m=>m.user_id))];let profiles=[];if(otherIds.length){const r=await db.from("profiles").select("id,full_name").in("id",otherIds);if(!r.error)profiles=r.data||[]}chatConversations=(convs||[]).map(cv=>{const other=(members||[]).find(m=>m.conversation_id===cv.id&&m.user_id!==currentUser.id);const profile=profiles.find(p=>p.id===other?.user_id);return {...cv,otherId:other?.user_id,otherName:other?.user_id===SUPER_ADMIN_ID?"Lisa's Marketplace":(profile?.full_name||"Marketplace member")}});list.innerHTML=chatConversations.map(cv=>`<button class="chat-item ${selectedConversationId===cv.id?"active":""}" onclick="openChatConversation('${esc(cv.id)}')"><b>${esc(cv.otherName)}</b><span class="small muted">${new Date(cv.created_at).toLocaleDateString()}</span></button>`).join("")||'<div class="chat-placeholder">No conversations yet.</div>';if(selectedConversationId&&!chatConversations.some(x=>x.id===selectedConversationId)){selectedConversationId=null;$("chatHeading").textContent="Choose a conversation";$("chatMessages").innerHTML='<div class="chat-placeholder">Select a conversation to view messages.</div>'}}catch(err){console.error("Load conversations:",err);if(!quiet)list.innerHTML=`<div class="notice error">Could not load conversations: ${esc(err.message||"Check chat table permissions.")}</div>`}}
