@@ -40,6 +40,88 @@
 @media(max-width:850px){.dashboard-layout{grid-template-columns:1fr}.dashboard-sidebar{position:static;min-height:0;padding:14px}.dashboard-brand{padding-bottom:13px;margin-bottom:10px}#workspaceTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#workspaceTabs .tab{padding:10px;font-size:12px}.sidebar-caption,.sidebar-bottom{display:none}.dashboard-topbar{flex-wrap:wrap}.dashboard-topbar-title{flex:1}.dashboard-search{order:3;max-width:none;flex-basis:100%}}
 @media(max-width:640px){.wrap{padding:0 14px}.navin{min-height:65px}.navlinks{display:none}.hero{padding:48px 0}.hero h1{font-size:39px}.section{padding:40px 0}.section-head{align-items:stretch;flex-direction:column}.searchbar{max-width:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-img{height:130px}.product-body{padding:12px}.product h3{font-size:14px}.price{font-size:17px}.benefits{grid-template-columns:1fr 1fr}.benefit{padding:15px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.band{align-items:flex-start;flex-direction:column}.chat-layout{grid-template-columns:1fr}.chat-list{max-height:230px;overflow:auto}.chat-messages{min-height:220px}.dashboard-topbar{padding:13px}.dashboard-topbar-title h2{font-size:18px}.dashboard-user strong,.dashboard-user a{max-width:115px}.dashboard-content-head h2{font-size:22px}#workspace>.wrap{padding:0 12px}.dashboard-sidebar{border-radius:16px}#workspaceTabs{grid-template-columns:1fr 1fr}.dashboard-products,.dashboard-suppliers{grid-template-columns:1fr 1fr}.dashboard-toolbar .field{max-width:none;flex:1 1 100%}.dashboard-search{order:3;max-width:none;flex-basis:100%}}
 @media(max-width:390px){.dashboard-products,.dashboard-suppliers{grid-template-columns:1fr}.dashboard-user{display:none}}
+
+/* Reference-inspired dashboard refresh: clean blue sidebar, white work area */
+#workspace{padding:18px 0 42px;background:#f4f7fb;min-height:calc(100vh - 70px)}
+#workspace>.wrap{max-width:1600px;padding:0 18px}
+.dashboard-layout{grid-template-columns:244px minmax(0,1fr);gap:18px;align-items:stretch}
+.dashboard-sidebar{background:#526dcc;border-radius:5px;padding:18px 12px;min-height:calc(100vh - 105px);box-shadow:0 5px 18px rgba(34,57,112,.12);top:12px}
+.dashboard-brand{padding:4px 7px 18px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.2)}
+.dashboard-brand .logo{background:#fff;color:#526dcc;border-radius:9px;width:43px;height:43px;flex-basis:43px}
+.sidebar-caption{color:#d9e2ff;padding:7px 10px}
+#workspaceTabs{gap:3px}
+#workspaceTabs .tab{border-radius:5px;padding:10px 11px;color:#f3f6ff;font-size:12px;font-weight:650}
+#workspaceTabs .tab:before{font-size:14px}
+#workspaceTabs .tab:hover{background:rgba(255,255,255,.13)}
+#workspaceTabs .tab.active{background:#fff;color:#344eaa;border-color:#fff;box-shadow:0 3px 10px rgba(20,35,85,.12)}
+#workspaceTabs .tab[data-tone="blue"].active{background:#eaf0ff;border-color:#eaf0ff;color:#2458d3}
+#workspaceTabs .tab[data-tone="purple"].active{background:#eee9ff;border-color:#eee9ff;color:#6544c4}
+#workspaceTabs .tab[data-tone="pink"].active{background:#ffe9f2;border-color:#ffe9f2;color:#c63c78}
+#workspaceTabs .tab[data-tone="gold"].active{background:#fff3ce;border-color:#fff3ce;color:#815b00}
+.sidebar-bottom{border-top-color:rgba(255,255,255,.2);color:#e2e9ff}
+.dashboard-topbar{border-radius:5px;padding:12px 17px;margin-bottom:16px;box-shadow:0 2px 10px rgba(20,40,70,.035)}
+.dashboard-topbar-title h2{font-size:18px}
+.dashboard-search input{background:#fbfcfe;border-radius:5px;padding:10px 12px}
+.dashboard-search .btn{border-radius:5px}
+.dashboard-user{padding-left:12px;border-left:1px solid #edf0f5}
+.dashboard-avatar{border-radius:7px;background:#e9efff;color:#526dcc}
+.dashboard-content-head{background:#fff;border:1px solid #e8edf4;border-radius:5px;padding:16px 18px;margin:0 0 15px}
+.dashboard-content-head h2{font-size:22px}
+.dashboard-content-head p{font-size:12px}
+.workspace-content>.panel,.workspace-content .panel{border-radius:5px;box-shadow:0 2px 10px rgba(20,40,70,.035);border-color:#e8edf4}
+.workspace-content .panel h3{font-size:16px}
+.workspace-content .btn{border-radius:5px}
+.workspace-content .field{border-radius:5px}
+.workspace-content .tablewrap{border:1px solid #e8edf4;border-radius:5px;background:#fff}
+.workspace-content table{font-size:12px;min-width:620px}
+.workspace-content th{background:#f6f8fc;color:#68758a;font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.workspace-content td{padding:13px 12px;color:#3c4960}
+.workspace-content .pill,.workspace-content .status-chip{border-radius:5px}
+.dashboard-welcome{border-radius:6px;box-shadow:0 5px 18px rgba(16,43,85,.08)}
+.dashboard-account-card{border-radius:6px;box-shadow:0 2px 10px rgba(20,40,70,.035)}
+.dashboard-products .product,.dashboard-suppliers .product{border-radius:6px;box-shadow:0 2px 10px rgba(20,40,70,.035)}
+.dashboard-toolbar .field{border-radius:5px}
+.admin-payment-card{background:#fff;border:1px solid #e7ebf2;border-radius:5px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(20,40,70,.025)}
+.admin-payment-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.admin-payment-top h4{margin:0 0 5px;color:#24334c}
+.admin-payment-top p{margin:0;color:#7b8798;font-size:11px}
+.admin-payment-amount{font-weight:850;color:#24334c;margin-bottom:6px}
+.admin-payment-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 0;margin-top:12px;border-top:1px solid #edf0f5}
+.admin-detail{min-width:0}
+.admin-detail span{display:block;color:#8993a3;font-size:10px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.admin-detail b{display:block;color:#43516a;font-size:12px;overflow-wrap:anywhere}
+.admin-payment-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #edf0f5}
+.admin-summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.admin-summary-box{background:#f7f9fd;border:1px solid #e9edf4;border-radius:5px;padding:13px}
+.admin-summary-box strong{display:block;font-size:23px;color:#405fc0}
+.admin-summary-box span{font-size:11px;color:#758197}
+.status-chip{display:inline-block;padding:5px 9px;font-size:10px;font-weight:800;text-transform:capitalize;background:#fff3ce;color:#936900}
+.status-chip.verified,.status-chip.approved,.status-chip.active{background:#e7f7ee;color:#188353}
+.status-chip.rejected,.status-chip.expired{background:#ffebed;color:#c33c4b}
+.admin-page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.admin-empty-state{padding:28px 16px;text-align:center;background:#f8faff;border:1px dashed #d9e1ee;border-radius:5px;color:#718096;font-size:12px}
+.payment-history-card{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;background:#fff;border:1px solid #e8edf4;border-radius:5px;padding:14px;margin:10px 0}
+@media(max-width:850px){
+ #workspace>.wrap{padding:0 12px}
+ .dashboard-layout{grid-template-columns:1fr;gap:12px}
+ .dashboard-sidebar{min-height:0;position:static;border-radius:6px;padding:12px}
+ .dashboard-brand{padding-bottom:10px;margin-bottom:8px}
+ #workspaceTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #workspaceTabs .tab{padding:9px 8px}
+ .sidebar-caption,.sidebar-bottom{display:none}
+ .dashboard-topbar{border-radius:6px}
+ .dashboard-content-head{border-radius:6px}
+}
+@media(max-width:560px){
+ .admin-payment-details{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-summary-strip{grid-template-columns:1fr}
+ .admin-payment-top{flex-wrap:wrap}
+ .payment-history-card{flex-direction:column}
+ .dashboard-topbar{gap:10px}
+ .dashboard-topbar-title{min-width:0}
+ .dashboard-user{border-left:0;padding-left:0}
+}
+
 </style>
 </head>
 <body>
@@ -51,7 +133,7 @@
 <section class="section" id="suppliers" style="background:#fff"><div class="wrap"><div class="section-head"><div><h2>Meet our suppliers</h2><p>Discover businesses offering wholesale products.</p></div></div><div class="grid" id="supplierGrid"><div class="empty">Loading suppliers…</div></div></div></section>
 <section class="section" id="how"><div class="wrap"><div class="section-head"><div><h2>How Lisa's Marketplace works</h2><p>Simple steps for buyers and suppliers.</p></div></div><div class="benefits"><div class="benefit"><div class="ico">🔎</div><h3>1. Discover</h3><p>Browse approved products and supplier profiles across Zambia.</p></div><div class="benefit"><div class="ico">💬</div><h3>2. Connect</h3><p>Chat privately online or contact suppliers by phone or WhatsApp.</p></div><div class="benefit"><div class="ico">🤝</div><h3>3. Make a deal</h3><p>Agree on quantities, delivery and payment directly with the supplier.</p></div><div class="benefit"><div class="ico">📦</div><h3>4. Grow</h3><p>Build reliable business relationships and grow your wholesale trade.</p></div></div></div></section>
 <section class="section" id="join"><div class="wrap"><div class="band"><div><h2>Are you a wholesale supplier?</h2><p>Join Lisa's Wholesale Marketplace for K250 per 12 months.</p></div><button class="btn gold" onclick="openAccount(true,'supplier')">Apply to become a supplier →</button></div><div class="panel" style="margin-top:20px"><h3>Supplier membership information</h3><div class="row"><span class="pill">K250 / 12 months</span><span class="pill">Airtel Money</span><span class="pill">MTN MoMo</span><span class="pill">Zamtel Kwacha</span></div><p class="muted small" style="line-height:1.7;margin-bottom:0">Supplier applications are reviewed first. If approved, payment instructions are provided. Membership is activated only after payment has been manually verified by the Super Administrator. Products are separately reviewed before being published.</p></div></div></section>
-<section class="section hidden" id="workspace"><div class="wrap"><div class="dashboard-layout"><aside class="dashboard-sidebar"><div class="dashboard-brand"><span class="logo">🛒</span><div><strong>Lisa's Wholesale<br>Marketplace</strong><small>MARKETPLACE · ZAMBIA</small></div></div><div class="sidebar-caption">Workspace menu</div><div class="tabs workspace-tabs" id="workspaceTabs"></div><div class="sidebar-bottom">Connecting buyers and suppliers across Zambia.<br><b style="color:var(--gold)">Buy in bulk. Grow together.</b></div></aside><div class="dashboard-main"><div class="dashboard-topbar"><div class="dashboard-topbar-title"><h2 id="workspaceTitle">My dashboard</h2><p id="workspaceSub">Your marketplace workspace.</p></div><form class="dashboard-search" onsubmit="searchFromDashboard(event)"><input id="dashboardSearchInput" class="field" placeholder="Search products, categories or suppliers..." aria-label="Search marketplace"><button class="btn gold" type="submit">Search</button></form><div class="dashboard-user"><div class="dashboard-avatar" id="dashboardAvatar">L</div><div><strong id="dashboardUserName">My account</strong><a id="dashboardUserEmail" href="#">account@email.com</a></div></div><button class="btn outline" onclick="signOut()">Sign out</button></div><div class="dashboard-content-head"><div><h2 id="dashboardSectionTitle">Dashboard</h2><p id="dashboardSectionSubtitle">Your marketplace activity at a glance.</p></div></div><div id="workspaceContent" class="workspace-content"></div></div></div></div></section>
+<section class="section hidden" id="workspace"><div class="wrap"><div class="dashboard-layout"><aside class="dashboard-sidebar"><div class="dashboard-brand"><span class="logo">🛒</span><div><strong>Lisa's Wholesale<br>Marketplace</strong><small>MARKETPLACE · ZAMBIA</small></div></div><div class="sidebar-caption">Menu</div><div class="tabs workspace-tabs" id="workspaceTabs"></div><div class="sidebar-bottom">Connecting buyers and suppliers across Zambia.<br><b style="color:var(--gold)">Buy in bulk. Grow together.</b></div></aside><div class="dashboard-main"><div class="dashboard-topbar"><div class="dashboard-topbar-title"><h2 id="workspaceTitle">My dashboard</h2><p id="workspaceSub">Your marketplace workspace.</p></div><form class="dashboard-search" onsubmit="searchFromDashboard(event)"><input id="dashboardSearchInput" class="field" placeholder="Search products, categories or suppliers..." aria-label="Search marketplace"><button class="btn gold" type="submit">Search</button></form><div class="dashboard-user"><div class="dashboard-avatar" id="dashboardAvatar">L</div><div><strong id="dashboardUserName">My account</strong><a id="dashboardUserEmail" href="#">account@email.com</a></div></div><button class="btn outline" onclick="signOut()">Sign out</button></div><div class="dashboard-content-head"><div><h2 id="dashboardSectionTitle">Dashboard</h2><p id="dashboardSectionSubtitle">Your marketplace activity at a glance.</p></div></div><div id="workspaceContent" class="workspace-content"></div></div></div></div></section>
 </main>
 <footer class="footer"><div class="wrap footer-grid"><div><div class="brand" style="color:white"><span class="logo">🛒</span><span>Lisa's Wholesale Marketplace</span></div><p class="small" style="max-width:390px;line-height:1.7">Connecting buyers and suppliers across Zambia. Discover wholesale opportunities and build stronger businesses.</p></div><div><b>Marketplace</b><p><a href="#products">Browse products</a></p><p><a href="#suppliers">Find suppliers</a></p><p><a href="#join">Become a supplier</a></p></div><div><b>Support</b><p class="small">Zambia · ZMW</p><p class="small">Supplier membership: K250 / 12 months</p></div></div><div class="wrap small" style="border-top:1px solid #294064;padding-top:18px;margin-top:22px">© <span id="year"></span> Lisa's Wholesale Marketplace. All rights reserved.</div></footer>
 <div class="modal hidden" id="accountModal"><div class="modalbox"><div class="modalhead"><h2 id="authTitle">Welcome back</h2><button class="close" onclick="closeAccount()">×</button></div><div id="authNotice" class="notice hidden"></div><div class="tabs"><button class="tab active" id="loginTab" onclick="setAuthMode('login')">Sign in</button><button class="tab" id="signupTab" onclick="setAuthMode('signup')">Create account</button></div><form id="authForm" onsubmit="submitAuth(event)"><div class="formgrid"><div class="formgroup full hidden" id="nameGroup"><label>Full name</label><input class="field" id="authName" autocomplete="name"></div><div class="formgroup full"><label>Email address</label><input class="field" id="authEmail" type="email" required autocomplete="email"></div><div class="formgroup full"><label>Password</label><input class="field" id="authPassword" type="password" minlength="6" required autocomplete="current-password"></div></div><button class="btn primary" style="width:100%;margin-top:16px" id="authSubmit">Sign in</button></form><p class="small muted" style="line-height:1.6;margin-bottom:0">Creating an account may require email confirmation. Check your inbox before signing in.</p></div></div>
